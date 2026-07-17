@@ -1,0 +1,14 @@
+[{:repository/name "com-etzhayyim-esign"
+  :repository/category :actor
+  :repository/source-format :edn
+  :repository/authoritative true
+  :repository/west-path "orgs/etzhayyim/com-etzhayyim-esign"
+  :repository/legacy-path "20-actors/etzhayyim-esign"
+  :repository/runtime :cloudflare-worker
+  :repository/test-command "npm test"
+  :repository/typecheck-command "npm run typecheck"
+  :repository/external-wire-formats #{:xrpc-json :http-json}
+  :repository/external-dependencies
+  [{:repository/name "com-etzhayyim-sdk"
+    :repository/revision "12314a0cc5ac2feb49dd9789d5c002398acb6988"
+    :dependency/status :phase-1-interface-reserved}]}]

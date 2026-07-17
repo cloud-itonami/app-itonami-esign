@@ -2,7 +2,8 @@
 
 DID-bound, MST-recorded, L2-anchored document signing for the religious-corp substrate.
 
-Per [ADR-2605231230](../../90-docs/adr/2605231230-etzhayyim-esign-actor-did-bound-mst-anchored.md).
+Canonical actor metadata is in `actor.edn`; ADR `2605231230` remains in the
+west-managed root documentation repository.
 
 ## Status
 
@@ -14,7 +15,7 @@ Phase 0 scaffold — lexicons in place, procedure handlers return `501 NotYetImp
 
 ## Lexicons
 
-Defined in `00-contracts/lexicons/com/etzhayyim/esign/`:
+Defined canonically as EDN in this repository's `lex/` directory:
 
 | NSID | Type |
 |---|---|

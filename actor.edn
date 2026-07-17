@@ -1,0 +1,24 @@
+[{:actor/id "etzhayyim-esign"
+  :actor/category :document-signing
+  :actor/phase :phase-0
+  :actor/did "did:web:esign.etzhayyim.com"
+  :actor/adr "2605231230"
+  :actor/runtime :cloudflare-worker
+  :actor/canonical-format :edn
+  :actor/external-wire-formats #{:xrpc-json :http-json}
+  :actor/procedures
+  ["com.etzhayyim.esign.requestEnvelope"
+   "com.etzhayyim.esign.signEnvelope"
+   "com.etzhayyim.esign.declineEnvelope"]
+  :actor/lexicons
+  ["lex/envelope.edn"
+   "lex/signature.edn"
+   "lex/completedEvent.edn"
+   "lex/anchoredEvent.edn"
+   "lex/requestEnvelope.edn"
+   "lex/signEnvelope.edn"
+   "lex/declineEnvelope.edn"]
+  :actor/substrate-boundary
+  {:atproto-writes :etzhayyim-sdk-only
+   :onchain-anchor :delegated-to-anchor-cron
+   :wallet-key-held false}}]

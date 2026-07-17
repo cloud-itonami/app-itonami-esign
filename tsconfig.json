@@ -9,7 +9,7 @@
     "resolveJsonModule": true,
     "noEmit": true,
     "lib": ["es2022"],
-    "types": ["@cloudflare/workers-types"]
+    "types": ["@cloudflare/workers-types", "node"]
   },
-  "include": ["src/**/*.ts"]
+  "include": ["src/**/*.ts", "test/**/*.ts"]
 }
