@@ -10,8 +10,8 @@ You may obtain a copy of the License at
 In addition to the terms of the Apache License, Version 2.0, the use of
 this work is subject to the etzhayyim Charter Compliance Rider v3.1
 (per ADR-2605192200 / 2606062100 / 2606082400), the canonical text of
-which is published in `CHARTER-RIDER.md` at the root of this repository
-and reproduced in NOTICE files of all first-party etzhayyim packages.
+which is published by the west-managed etzhayyim root repository at
+https://github.com/etzhayyim/root/blob/main/CHARTER-RIDER.md.
 Section 2 of the Rider enumerates the prohibited use categories
 §2(a)–(k); section 3 describes the three-tier enforcement scheme (L1
 license / L2 benefit denial / L3 evaluation reduction).

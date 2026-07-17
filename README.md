@@ -35,7 +35,8 @@ DocuSign / Adobe Sign / RazorpaySign passthroughs (`com.etzhayyim.apps.lawfirm.e
 
 ## License
 
-Apache-2.0 with the etzhayyim Charter Compliance Rider v2.0 — see `NOTICE` and `/CHARTER-RIDER.md` at the repo root.
+Apache-2.0 with the etzhayyim Charter Compliance Rider — see `NOTICE` and the
+canonical rider in `etzhayyim/root`.
 
 ## Development
 
