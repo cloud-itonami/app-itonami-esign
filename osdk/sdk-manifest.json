@@ -1,0 +1,86 @@
+{
+  "ontologyRid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-esign-v1",
+  "ontologyApiName": "cloudItonamiAppItonamiEsign",
+  "ontologySha256": "40bd70b217558545b0068551645abde9cc6e3bd61b4cd41c98b4855da6902e85",
+  "ontologyMetadataSha256": "48eb5afe484ef5994546ed5df21709784b6318e693156613260858f4c6eeb2d0",
+  "sdkTreeSha256": "809aa54aa027f8093a489b73790c6bf4fc310cfedca944accbddf68805a13afc",
+  "fileCount": 19,
+  "files": [
+    {
+      "path": "sdk/OntologyMetadata.ts",
+      "sha256": "b6ae123df1ec57e95f27f7d608e78b18eaee620ae11b8f9c9a08a46224d87d64"
+    },
+    {
+      "path": "sdk/index.ts",
+      "sha256": "5979e0737472a72ab2132fa7602d60870c9c7e6d6df130f75462d2581d01cc5b"
+    },
+    {
+      "path": "sdk/ontology/actions.ts",
+      "sha256": "9d70637c6d9154ce9797b34b28a610e600ca867822a712aab3533558c40d421c"
+    },
+    {
+      "path": "sdk/ontology/actions/anchorCompletedEvent.ts",
+      "sha256": "f6aabbe6d8816010b0c54fd13094f60067ecd9df13210aa9e7e6a620b10b6303"
+    },
+    {
+      "path": "sdk/ontology/actions/approveSigningRequest.ts",
+      "sha256": "58224870e037cbfd0b5b627552d1e8b49b5ca90fd69d8c173bda7b13c2111764"
+    },
+    {
+      "path": "sdk/ontology/actions/issueDecline.ts",
+      "sha256": "ecc6e57241282367a79d69c6138d97a3b953898a428e965fbb034896f97093ee"
+    },
+    {
+      "path": "sdk/ontology/actions/recordSignature.ts",
+      "sha256": "64a90ab49db0fc67f14eb7e3dd831772ddabdd980714b38ad7c5533819437530"
+    },
+    {
+      "path": "sdk/ontology/actions/submitSigningEnvelope.ts",
+      "sha256": "47f5b591e16eabd7f0e0659d9af08651153b23d286e288ad11cad76ea60a009d"
+    },
+    {
+      "path": "sdk/ontology/agents.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    },
+    {
+      "path": "sdk/ontology/interfaces.ts",
+      "sha256": "880015bae18831f601d8d4b2bac91a534e2cc2b1b79c6e75658dbf90cf86e3b5"
+    },
+    {
+      "path": "sdk/ontology/interfaces/DomainGovernedArtifact.ts",
+      "sha256": "cf0916045ab94d847f5042e34f93711d5dfa73cc37739efaa662ef96d302a262"
+    },
+    {
+      "path": "sdk/ontology/objects.ts",
+      "sha256": "17bc5be8121643fd7efea104033d4f15d24c29766d15b285bea5ab22926ca8b9"
+    },
+    {
+      "path": "sdk/ontology/objects/AnchoredEvent.ts",
+      "sha256": "83ffa330e1986cb89ef5e124495791a4733e39c70945f2fb57fbeec176d09613"
+    },
+    {
+      "path": "sdk/ontology/objects/CompletedEvent.ts",
+      "sha256": "2023ed6ade00a4d31f6b484561f1c8c5f72d52c5b94dedd7eb4008727ed26a77"
+    },
+    {
+      "path": "sdk/ontology/objects/DeclineRecord.ts",
+      "sha256": "73d16230c686c9f5be23b504202463c322fd77581bd7f846f1cee72150b0375e"
+    },
+    {
+      "path": "sdk/ontology/objects/SignatureRecord.ts",
+      "sha256": "35edc52ae7e230813ff949a612de7dc2e135c750918e24b7b3c1616d46d90e77"
+    },
+    {
+      "path": "sdk/ontology/objects/SigningEnvelope.ts",
+      "sha256": "3b08f23c4163ed3995830eb4349fa7a033bbc52de31e8122b7b4b472f42688b7"
+    },
+    {
+      "path": "sdk/ontology/objects/SigningRequest.ts",
+      "sha256": "b098c295e332c6d6a981e8e53e9c0229126e369813617ca9ed935aaa7e7b263a"
+    },
+    {
+      "path": "sdk/ontology/queries.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    }
+  ]
+}

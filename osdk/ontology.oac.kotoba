@@ -1,0 +1,116 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-esign
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.etzhayyimesign.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-esign")
+  (:iri-base "https://itonami.cloud/ns/etzhayyim-esign#")
+
+  (class :etzhayyim-esign/SigningEnvelope
+    (:extends [:kotoba/Resource])
+    (:implements [:etzhayyim-esign/DomainGovernedArtifact])
+    (:primary-key :etzhayyim-esign/entityId)
+    (:required [:etzhayyim-esign/entityId :etzhayyim-esign/envelopeCid :etzhayyim-esign/documentHash :etzhayyim-esign/submittedAt :etzhayyim-esign/status :etzhayyim-esign/actorDid])
+    (:invariant "Every signature and envelope must resolve to a valid did:web:esign.etzhayyim.com DID before acceptance.")
+    (:meaning "Governs all actor identity resolution and DID verification across the signing lifecycle."))
+
+  (class :etzhayyim-esign/SignatureRecord
+    (:extends [:kotoba/Resource])
+    (:implements [:etzhayyim-esign/DomainGovernedArtifact])
+    (:primary-key :etzhayyim-esign/entityId)
+    (:required [:etzhayyim-esign/entityId :etzhayyim-esign/signatureValue :etzhayyim-esign/signerDid :etzhayyim-esign/signedAt :etzhayyim-esign/mstRootHash :etzhayyim-esign/isValid])
+    (:invariant "The MST root hash must be monotonically non-decreasing and never reset within a single signing session.")
+    (:meaning "Maintains the Merkle Sparse Tree root hash that provides tamper-evident integrity for all recorded signatures."))
+
+  (class :etzhayyim-esign/AnchoredEvent
+    (:extends [:kotoba/Resource])
+    (:implements [:etzhayyim-esign/DomainGovernedArtifact])
+    (:primary-key :etzhayyim-esign/entityId)
+    (:required [:etzhayyim-esign/entityId :etzhayyim-esign/anchorTxHash :etzhayyim-esign/anchoredAt :etzhayyim-esign/chainId :etzhayyim-esign/anchorStatus :etzhayyim-esign/gasUsed])
+    (:invariant "No objectType in this ontology may directly invoke L2 anchoring; all anchoring flows through the anchor-completed-event action.")
+    (:meaning "Enforces the substrate boundary that on-chain anchoring is delegated exclusively to anchor-cron and never performed directly."))
+
+  (class :etzhayyim-esign/SigningRequest
+    (:extends [:kotoba/Resource])
+    (:implements [:etzhayyim-esign/DomainGovernedArtifact])
+    (:primary-key :etzhayyim-esign/entityId)
+    (:required [:etzhayyim-esign/entityId :etzhayyim-esign/requesterDid :etzhayyim-esign/requestedAt :etzhayyim-esign/targetEnvelopeId :etzhayyim-esign/urgencyLevel :etzhayyim-esign/isApproved])
+    (:invariant "Every persisted object must pass lexicon validation against its corresponding NSID before being committed to the ontology.")
+    (:meaning "Validates that all persisted records conform to their canonical EDN lexicon schema definitions."))
+
+  (class :etzhayyim-esign/DeclineRecord
+    (:extends [:kotoba/Resource])
+    (:implements [:etzhayyim-esign/DomainGovernedArtifact])
+    (:primary-key :etzhayyim-esign/entityId)
+    (:required [:etzhayyim-esign/entityId :etzhayyim-esign/declinerDid :etzhayyim-esign/declinedAt :etzhayyim-esign/declineReason :etzhayyim-esign/targetEnvelopeId :etzhayyim-esign/isFinal])
+    (:invariant "Duplicate procedure invocations with the same request ID must return the original result without side effects.")
+    (:meaning "Ensures that procedure invocations (requestEnvelope, signEnvelope, declineEnvelope) are idempotent and replay-safe."))
+
+  (class :etzhayyim-esign/CompletedEvent
+    (:extends [:kotoba/Resource])
+    (:implements [:etzhayyim-esign/DomainGovernedArtifact])
+    (:primary-key :etzhayyim-esign/entityId)
+    (:required [:etzhayyim-esign/entityId :etzhayyim-esign/completedAt :etzhayyim-esign/finalEnvelopeId :etzhayyim-esign/totalSignatures :etzhayyim-esign/anchorReady :etzhayyim-esign/completionHash])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "A record of a fully completed signing lifecycle via the com.etzhayyim.esign.completedEvent lexicon, signaling readiness for anchoring."))
+
+  (relation :etzhayyim-esign/envelopeHasSignature
+    (:from :etzhayyim-esign/SigningEnvelope)
+    (:to :etzhayyim-esign/SignatureRecord)
+    (:foreign-key :etzhayyim-esign/entityId))
+
+  (relation :etzhayyim-esign/signatureAnchoredBy
+    (:from :etzhayyim-esign/SignatureRecord)
+    (:to :etzhayyim-esign/AnchoredEvent)
+    (:foreign-key :etzhayyim-esign/entityId))
+
+  (relation :etzhayyim-esign/requestTargetsEnvelope
+    (:from :etzhayyim-esign/SigningRequest)
+    (:to :etzhayyim-esign/SigningEnvelope)
+    (:foreign-key :etzhayyim-esign/entityId))
+
+  (relation :etzhayyim-esign/declineTargetsEnvelope
+    (:from :etzhayyim-esign/DeclineRecord)
+    (:to :etzhayyim-esign/SigningEnvelope)
+    (:foreign-key :etzhayyim-esign/entityId))
+
+  (relation :etzhayyim-esign/completionAnchorsEvent
+    (:from :etzhayyim-esign/CompletedEvent)
+    (:to :etzhayyim-esign/AnchoredEvent)
+    (:foreign-key :etzhayyim-esign/entityId))
+
+  (action :etzhayyim-esign/submit-signing-envelope
+    (:target :etzhayyim-esign/SigningEnvelope)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Creates a new signing envelope record and initiates the DID-bound signing workflow."))
+
+  (action :etzhayyim-esign/record-signature
+    (:target :etzhayyim-esign/SignatureRecord)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Records a cryptographic signature against a signing envelope, validating the DID binding."))
+
+  (action :etzhayyim-esign/anchor-completed-event
+    (:target :etzhayyim-esign/AnchoredEvent)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Delegates an L2 anchoring request to anchor-cron for a completed signing event."))
+
+  (action :etzhayyim-esign/issue-decline
+    (:target :etzhayyim-esign/DeclineRecord)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Records a formal decline of a signing envelope via the declineEnvelope procedure."))
+
+  (action :etzhayyim-esign/approve-signing-request
+    (:target :etzhayyim-esign/SigningRequest)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Approves a pending signing request, transitioning it to the processing state."))
+
+)
