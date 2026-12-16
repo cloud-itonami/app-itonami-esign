@@ -1,9 +1,10 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { SignatureRecord } from './SignatureRecord.js';
 import type { SigningRequest } from './SigningRequest.js';
-import type { DeclineRecord } from './DeclineRecord.js';
+import type { CompletedEvent } from './CompletedEvent.js';
+import type { RepositoryAnchor } from './RepositoryAnchor.js';
+import type { SekaiShushuDomain } from './SekaiShushuDomain.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -19,32 +20,34 @@ import type {
 
 export namespace SigningEnvelope {
   export type PropertyKeys =
-    | 'actorDid'
+    | 'canonicalTargetId'
     | 'createdAt'
-    | 'documentHash'
+    | 'documentDigest'
     | 'egressPermitted'
-    | 'entityId'
-    | 'envelopeCid'
+    | 'envelopeId'
     | 'executionMode'
     | 'governanceStatus'
+    | 'ontologyVerificationState'
+    | 'originatorDid'
+    | 'repositoryAnchorId'
     | 'status'
-    | 'submittedAt'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly envelope: $SingleLinkAccessor<SigningRequest>;
-    readonly envelopeRef4: $SingleLinkAccessor<DeclineRecord>;
-    readonly signatures: SignatureRecord.ObjectSet;
+    readonly canonicalDomain: $SingleLinkAccessor<SekaiShushuDomain>;
+    readonly completedEvents: CompletedEvent.ObjectSet;
+    readonly repositoryAnchor: $SingleLinkAccessor<RepositoryAnchor>;
+    readonly requests: SigningRequest.ObjectSet;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'ActorDid'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly actorDid: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -54,9 +57,9 @@ export namespace SigningEnvelope {
     /**
      *   property status: active
      *
-     *   display name: 'DocumentHash'
+     *   display name: 'DocumentDigest'
      */
-    readonly documentHash: $PropType['string'] | undefined;
+    readonly documentDigest: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -66,15 +69,9 @@ export namespace SigningEnvelope {
     /**
      *   property status: active
      *
-     *   display name: 'EntityId'
+     *   display name: 'EnvelopeId'
      */
-    readonly entityId: $PropType['string'];
-    /**
-     *   property status: active
-     *
-     *   display name: 'EnvelopeCid'
-     */
-    readonly envelopeCid: $PropType['string'] | undefined;
+    readonly envelopeId: $PropType['string'];
     /**
      *   property status: active
      *
@@ -90,15 +87,27 @@ export namespace SigningEnvelope {
     /**
      *   property status: active
      *
-     *   display name: 'Status'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly status: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SubmittedAt'
+     *   display name: 'OriginatorDid'
      */
-    readonly submittedAt: $PropType['timestamp'] | undefined;
+    readonly originatorDid: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'Status'
+     */
+    readonly status: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -132,16 +141,16 @@ export interface SigningEnvelope extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'SigningEnvelope';
-  primaryKeyApiName: 'entityId';
+  primaryKeyApiName: 'envelopeId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: SigningEnvelope.ObjectSet;
     props: SigningEnvelope.Props;
     linksType: SigningEnvelope.Links;
     strictProps: SigningEnvelope.StrictProps;
-    requiredProps: 'entityId';
+    requiredProps: 'envelopeId';
     apiName: 'SigningEnvelope';
-    description: 'A document envelope submitted for DID-bound signing, carrying the canonical envelope record from the com.etzhayyim.esign.envelope lexicon.';
+    description: 'A DID-bound document envelope submitted for multi-party signing under the etzhayyim-esign substrate.';
     displayName: 'Signing Envelope';
     icon: {
       type: 'blueprint';
@@ -150,26 +159,27 @@ export interface SigningEnvelope extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      envelope: $ObjectMetadata.Link<SigningRequest, false>;
-      envelopeRef4: $ObjectMetadata.Link<DeclineRecord, false>;
-      signatures: $ObjectMetadata.Link<SignatureRecord, true>;
+      canonicalDomain: $ObjectMetadata.Link<SekaiShushuDomain, false>;
+      completedEvents: $ObjectMetadata.Link<CompletedEvent, true>;
+      repositoryAnchor: $ObjectMetadata.Link<RepositoryAnchor, false>;
+      requests: $ObjectMetadata.Link<SigningRequest, true>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'entityId';
+    primaryKeyApiName: 'envelopeId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'ActorDid'
+       *   display name: 'CanonicalTargetId'
        */
-      actorDid: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -179,9 +189,9 @@ export interface SigningEnvelope extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'DocumentHash'
+       *   display name: 'DocumentDigest'
        */
-      documentHash: $PropertyDef<'string', 'nullable', 'single'>;
+      documentDigest: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -191,15 +201,9 @@ export interface SigningEnvelope extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'EntityId'
+       *   display name: 'EnvelopeId'
        */
-      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'EnvelopeCid'
-       */
-      envelopeCid: $PropertyDef<'string', 'nullable', 'single'>;
+      envelopeId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -215,15 +219,27 @@ export interface SigningEnvelope extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'Status'
+       *   display name: 'OntologyVerificationState'
        */
-      status: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SubmittedAt'
+       *   display name: 'OriginatorDid'
        */
-      submittedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      originatorDid: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'Status'
+       */
+      status: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -239,7 +255,7 @@ export interface SigningEnvelope extends $ObjectTypeDefinition {
     };
     rid: 'ri.SigningEnvelope';
     status: 'ACTIVE';
-    titleProperty: 'entityId';
+    titleProperty: 'envelopeId';
     type: 'object';
     visibility: undefined;
   };
@@ -249,7 +265,7 @@ export const SigningEnvelope = {
   type: 'object',
   apiName: 'SigningEnvelope',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'entityId',
+  primaryKeyApiName: 'envelopeId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.SigningEnvelope',

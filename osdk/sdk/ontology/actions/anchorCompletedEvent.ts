@@ -11,29 +11,35 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace anchorCompletedEvent {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    anchorConfirmed: {
+      displayName: 'AnchorConfirmed';
+      multiplicity: false;
+      nullable: true;
+      type: 'boolean';
+    };
     anchoredAt: {
       displayName: 'AnchoredAt';
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
     };
-    anchorStatus: {
-      displayName: 'AnchorStatus';
+    anchorId: {
+      displayName: 'AnchorId';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
       nullable: true;
       type: 'string';
     };
-    anchorTxHash: {
-      displayName: 'AnchorTxHash';
+    completedEventId: {
+      displayName: 'CompletedEventId';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'string';
-    };
-    chainId: {
-      displayName: 'ChainId';
-      multiplicity: false;
-      nullable: false;
-      type: 'integer';
     };
     createdAt: {
       displayName: 'CreatedAt';
@@ -47,28 +53,40 @@ export namespace anchorCompletedEvent {
       nullable: false;
       type: 'boolean';
     };
-    entityId: {
-      displayName: 'EntityId';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
     executionMode: {
       displayName: 'ExecutionMode';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    gasUsed: {
-      displayName: 'GasUsed';
-      multiplicity: false;
-      nullable: true;
-      type: 'double';
-    };
     governanceStatus: {
       displayName: 'GovernanceStatus';
       multiplicity: false;
       nullable: false;
+      type: 'string';
+    };
+    ipfsCid: {
+      displayName: 'IpfsCid';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    mstRoot: {
+      displayName: 'MstRoot';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
     updatedAt: {
@@ -86,28 +104,34 @@ export namespace anchorCompletedEvent {
   };
 
   /**
-   * Delegates an L2 anchoring request to anchor-cron for a completed signing event.
+   * Anchors a completed signing event to L2 with MST root and IPFS CID.
    */
   export interface Params {
+    readonly anchorConfirmed?: ActionParam.PrimitiveType<'boolean'> | null;
+
     readonly anchoredAt: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly anchorStatus?: ActionParam.PrimitiveType<'string'> | null;
+    readonly anchorId: ActionParam.PrimitiveType<'string'>;
 
-    readonly anchorTxHash: ActionParam.PrimitiveType<'string'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly chainId: ActionParam.PrimitiveType<'integer'>;
+    readonly completedEventId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
-    readonly entityId: ActionParam.PrimitiveType<'string'>;
-
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
-    readonly gasUsed?: ActionParam.PrimitiveType<'double'> | null;
-
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
+
+    readonly ipfsCid: ActionParam.PrimitiveType<'string'>;
+
+    readonly mstRoot: ActionParam.PrimitiveType<'string'>;
+
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +141,7 @@ export namespace anchorCompletedEvent {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Delegates an L2 anchoring request to anchor-cron for a completed signing event.
+     * Anchors a completed signing event to L2 with MST root and IPFS CID.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: anchorCompletedEvent.Params,
@@ -132,29 +156,32 @@ export namespace anchorCompletedEvent {
 }
 
 /**
- * Delegates an L2 anchoring request to anchor-cron for a completed signing event.
+ * Anchors a completed signing event to L2 with MST root and IPFS CID.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"boolean">} [anchorConfirmed]
  * @param {ActionParam.PrimitiveType<"timestamp">} anchoredAt
- * @param {ActionParam.PrimitiveType<"string">} [anchorStatus]
- * @param {ActionParam.PrimitiveType<"string">} anchorTxHash
- * @param {ActionParam.PrimitiveType<"integer">} chainId
+ * @param {ActionParam.PrimitiveType<"string">} anchorId
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"string">} [completedEventId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
- * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
- * @param {ActionParam.PrimitiveType<"double">} [gasUsed]
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
+ * @param {ActionParam.PrimitiveType<"string">} ipfsCid
+ * @param {ActionParam.PrimitiveType<"string">} mstRoot
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface anchorCompletedEvent extends ActionDefinition<anchorCompletedEvent.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'anchorCompletedEvent';
-    description: 'Delegates an L2 anchoring request to anchor-cron for a completed signing event.';
+    description: 'Anchors a completed signing event to L2 with MST root and IPFS CID.';
     displayName: 'Anchor Completed Event';
     modifiedEntities: {
       AnchoredEvent: {

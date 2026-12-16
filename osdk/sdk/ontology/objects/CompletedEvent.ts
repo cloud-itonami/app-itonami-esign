@@ -1,6 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
+import type { SigningEnvelope } from './SigningEnvelope.js';
 import type { AnchoredEvent } from './AnchoredEvent.js';
 import type {
   PropertyKeys as $PropertyKeys,
@@ -17,30 +18,34 @@ import type {
 
 export namespace CompletedEvent {
   export type PropertyKeys =
-    | 'anchorReady'
+    | 'canonicalTargetId'
     | 'completedAt'
-    | 'completionHash'
+    | 'completedEventId'
     | 'createdAt'
     | 'egressPermitted'
-    | 'entityId'
+    | 'envelopeId'
     | 'executionMode'
-    | 'finalEnvelopeId'
+    | 'fullySigned'
     | 'governanceStatus'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'requiredSignatures'
     | 'totalSignatures'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly anchoredEvents: AnchoredEvent.ObjectSet;
+    readonly anchors: AnchoredEvent.ObjectSet;
+    readonly envelope: $SingleLinkAccessor<SigningEnvelope>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'AnchorReady'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly anchorReady: $PropType['boolean'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -50,9 +55,9 @@ export namespace CompletedEvent {
     /**
      *   property status: active
      *
-     *   display name: 'CompletionHash'
+     *   display name: 'CompletedEventId'
      */
-    readonly completionHash: $PropType['string'] | undefined;
+    readonly completedEventId: $PropType['string'];
     /**
      *   property status: active
      *
@@ -68,9 +73,9 @@ export namespace CompletedEvent {
     /**
      *   property status: active
      *
-     *   display name: 'EntityId'
+     *   display name: 'EnvelopeId'
      */
-    readonly entityId: $PropType['string'];
+    readonly envelopeId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -80,15 +85,33 @@ export namespace CompletedEvent {
     /**
      *   property status: active
      *
-     *   display name: 'FinalEnvelopeId'
+     *   display name: 'FullySigned'
      */
-    readonly finalEnvelopeId: $PropType['string'] | undefined;
+    readonly fullySigned: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'GovernanceStatus'
      */
     readonly governanceStatus: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RequiredSignatures'
+     */
+    readonly requiredSignatures: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
@@ -128,16 +151,16 @@ export interface CompletedEvent extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'CompletedEvent';
-  primaryKeyApiName: 'entityId';
+  primaryKeyApiName: 'completedEventId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: CompletedEvent.ObjectSet;
     props: CompletedEvent.Props;
     linksType: CompletedEvent.Links;
     strictProps: CompletedEvent.StrictProps;
-    requiredProps: 'entityId';
+    requiredProps: 'completedEventId';
     apiName: 'CompletedEvent';
-    description: 'A record of a fully completed signing lifecycle via the com.etzhayyim.esign.completedEvent lexicon, signaling readiness for anchoring.';
+    description: 'A completed signing event recording the final state of a signing envelope lifecycle.';
     displayName: 'Completed Event';
     icon: {
       type: 'blueprint';
@@ -146,24 +169,25 @@ export interface CompletedEvent extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      anchoredEvents: $ObjectMetadata.Link<AnchoredEvent, true>;
+      anchors: $ObjectMetadata.Link<AnchoredEvent, true>;
+      envelope: $ObjectMetadata.Link<SigningEnvelope, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'entityId';
+    primaryKeyApiName: 'completedEventId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'AnchorReady'
+       *   display name: 'CanonicalTargetId'
        */
-      anchorReady: $PropertyDef<'boolean', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -173,9 +197,9 @@ export interface CompletedEvent extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'CompletionHash'
+       *   display name: 'CompletedEventId'
        */
-      completionHash: $PropertyDef<'string', 'nullable', 'single'>;
+      completedEventId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -191,9 +215,9 @@ export interface CompletedEvent extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'EntityId'
+       *   display name: 'EnvelopeId'
        */
-      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      envelopeId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -203,15 +227,33 @@ export interface CompletedEvent extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'FinalEnvelopeId'
+       *   display name: 'FullySigned'
        */
-      finalEnvelopeId: $PropertyDef<'string', 'nullable', 'single'>;
+      fullySigned: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'GovernanceStatus'
        */
       governanceStatus: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RequiredSignatures'
+       */
+      requiredSignatures: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -233,7 +275,7 @@ export interface CompletedEvent extends $ObjectTypeDefinition {
     };
     rid: 'ri.CompletedEvent';
     status: 'ACTIVE';
-    titleProperty: 'entityId';
+    titleProperty: 'completedEventId';
     type: 'object';
     visibility: undefined;
   };
@@ -243,7 +285,7 @@ export const CompletedEvent = {
   type: 'object',
   apiName: 'CompletedEvent',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'entityId',
+  primaryKeyApiName: 'completedEventId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.CompletedEvent',

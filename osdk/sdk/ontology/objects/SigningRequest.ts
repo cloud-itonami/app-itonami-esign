@@ -2,6 +2,8 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { SigningEnvelope } from './SigningEnvelope.js';
+import type { SignatureRecord } from './SignatureRecord.js';
+import type { DeclineRecord } from './DeclineRecord.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,24 +19,35 @@ import type {
 
 export namespace SigningRequest {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
+    | 'deadline'
     | 'egressPermitted'
-    | 'entityId'
+    | 'envelopeId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isApproved'
-    | 'requestedAt'
-    | 'requesterDid'
-    | 'targetEnvelopeId'
+    | 'issuedAt'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'requestId'
+    | 'status'
+    | 'targetDid'
     | 'updatedAt'
-    | 'urgencyLevel'
     | 'validationDigest';
 
   export interface Links {
-    readonly requests: SigningEnvelope.ObjectSet;
+    readonly declines: DeclineRecord.ObjectSet;
+    readonly envelope: $SingleLinkAccessor<SigningEnvelope>;
+    readonly signatures: SignatureRecord.ObjectSet;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -44,15 +57,21 @@ export namespace SigningRequest {
     /**
      *   property status: active
      *
+     *   display name: 'Deadline'
+     */
+    readonly deadline: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'EgressPermitted'
      */
     readonly egressPermitted: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'EntityId'
+     *   display name: 'EnvelopeId'
      */
-    readonly entityId: $PropType['string'];
+    readonly envelopeId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -68,39 +87,45 @@ export namespace SigningRequest {
     /**
      *   property status: active
      *
-     *   display name: 'IsApproved'
+     *   display name: 'IssuedAt'
      */
-    readonly isApproved: $PropType['boolean'] | undefined;
+    readonly issuedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RequestedAt'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly requestedAt: $PropType['timestamp'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RequesterDid'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly requesterDid: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'TargetEnvelopeId'
+     *   display name: 'RequestId'
      */
-    readonly targetEnvelopeId: $PropType['string'] | undefined;
+    readonly requestId: $PropType['string'];
+    /**
+     *   property status: active
+     *
+     *   display name: 'Status'
+     */
+    readonly status: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'TargetDid'
+     */
+    readonly targetDid: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'UpdatedAt'
      */
     readonly updatedAt: $PropType['timestamp'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'UrgencyLevel'
-     */
-    readonly urgencyLevel: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -128,16 +153,16 @@ export interface SigningRequest extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'SigningRequest';
-  primaryKeyApiName: 'entityId';
+  primaryKeyApiName: 'requestId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: SigningRequest.ObjectSet;
     props: SigningRequest.Props;
     linksType: SigningRequest.Links;
     strictProps: SigningRequest.StrictProps;
-    requiredProps: 'entityId';
+    requiredProps: 'requestId';
     apiName: 'SigningRequest';
-    description: 'A procedure invocation record for the com.etzhayyim.esign.requestEnvelope lexicon, representing a request to initiate signing.';
+    description: 'A request for a specific party to sign a signing envelope, issued via the requestEnvelope procedure.';
     displayName: 'Signing Request';
     icon: {
       type: 'blueprint';
@@ -146,18 +171,26 @@ export interface SigningRequest extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      requests: $ObjectMetadata.Link<SigningEnvelope, true>;
+      declines: $ObjectMetadata.Link<DeclineRecord, true>;
+      envelope: $ObjectMetadata.Link<SigningEnvelope, false>;
+      signatures: $ObjectMetadata.Link<SignatureRecord, true>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'entityId';
+    primaryKeyApiName: 'requestId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -167,15 +200,21 @@ export interface SigningRequest extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'Deadline'
+       */
+      deadline: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'EgressPermitted'
        */
       egressPermitted: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'EntityId'
+       *   display name: 'EnvelopeId'
        */
-      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      envelopeId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -191,27 +230,39 @@ export interface SigningRequest extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsApproved'
+       *   display name: 'IssuedAt'
        */
-      isApproved: $PropertyDef<'boolean', 'nullable', 'single'>;
+      issuedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RequestedAt'
+       *   display name: 'OntologyVerificationState'
        */
-      requestedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RequesterDid'
+       *   display name: 'RepositoryAnchorId'
        */
-      requesterDid: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'TargetEnvelopeId'
+       *   display name: 'RequestId'
        */
-      targetEnvelopeId: $PropertyDef<'string', 'nullable', 'single'>;
+      requestId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'Status'
+       */
+      status: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'TargetDid'
+       */
+      targetDid: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -221,19 +272,13 @@ export interface SigningRequest extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'UrgencyLevel'
-       */
-      urgencyLevel: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
     };
     rid: 'ri.SigningRequest';
     status: 'ACTIVE';
-    titleProperty: 'entityId';
+    titleProperty: 'requestId';
     type: 'object';
     visibility: undefined;
   };
@@ -243,7 +288,7 @@ export const SigningRequest = {
   type: 'object',
   apiName: 'SigningRequest',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'entityId',
+  primaryKeyApiName: 'requestId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.SigningRequest',

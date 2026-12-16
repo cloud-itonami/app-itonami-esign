@@ -1,8 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { SigningEnvelope } from './SigningEnvelope.js';
-import type { AnchoredEvent } from './AnchoredEvent.js';
+import type { SigningRequest } from './SigningRequest.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,25 +17,33 @@ import type {
 
 export namespace SignatureRecord {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
-    | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isValid'
-    | 'mstRootHash'
-    | 'signatureValue'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'requestId'
+    | 'signatureDigest'
+    | 'signatureId'
     | 'signedAt'
     | 'signerDid'
     | 'updatedAt'
-    | 'validationDigest';
+    | 'validationDigest'
+    | 'verified';
 
   export interface Links {
-    readonly anchoredEvents: AnchoredEvent.ObjectSet;
-    readonly envelope: $SingleLinkAccessor<SigningEnvelope>;
+    readonly request: $SingleLinkAccessor<SigningRequest>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -52,12 +59,6 @@ export namespace SignatureRecord {
     /**
      *   property status: active
      *
-     *   display name: 'EntityId'
-     */
-    readonly entityId: $PropType['string'];
-    /**
-     *   property status: active
-     *
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
@@ -70,21 +71,33 @@ export namespace SignatureRecord {
     /**
      *   property status: active
      *
-     *   display name: 'IsValid'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly isValid: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'MstRootHash'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly mstRootHash: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SignatureValue'
+     *   display name: 'RequestId'
      */
-    readonly signatureValue: $PropType['string'] | undefined;
+    readonly requestId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SignatureDigest'
+     */
+    readonly signatureDigest: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SignatureId'
+     */
+    readonly signatureId: $PropType['string'];
     /**
      *   property status: active
      *
@@ -109,6 +122,12 @@ export namespace SignatureRecord {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'Verified'
+     */
+    readonly verified: $PropType['boolean'] | undefined;
   }
   export type StrictProps = Props;
 
@@ -130,16 +149,16 @@ export interface SignatureRecord extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'SignatureRecord';
-  primaryKeyApiName: 'entityId';
+  primaryKeyApiName: 'signatureId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: SignatureRecord.ObjectSet;
     props: SignatureRecord.Props;
     linksType: SignatureRecord.Links;
     strictProps: SignatureRecord.StrictProps;
-    requiredProps: 'entityId';
+    requiredProps: 'signatureId';
     apiName: 'SignatureRecord';
-    description: 'A cryptographic signature bound to a DID, produced via the com.etzhayyim.esign.signEnvelope procedure.';
+    description: 'A cryptographic signature record bound to a signing envelope and a specific signer.';
     displayName: 'Signature Record';
     icon: {
       type: 'blueprint';
@@ -148,19 +167,24 @@ export interface SignatureRecord extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      anchoredEvents: $ObjectMetadata.Link<AnchoredEvent, true>;
-      envelope: $ObjectMetadata.Link<SigningEnvelope, false>;
+      request: $ObjectMetadata.Link<SigningRequest, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'entityId';
+    primaryKeyApiName: 'signatureId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -176,12 +200,6 @@ export interface SignatureRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'EntityId'
-       */
-      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'ExecutionMode'
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
@@ -194,21 +212,33 @@ export interface SignatureRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsValid'
+       *   display name: 'OntologyVerificationState'
        */
-      isValid: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'MstRootHash'
+       *   display name: 'RepositoryAnchorId'
        */
-      mstRootHash: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SignatureValue'
+       *   display name: 'RequestId'
        */
-      signatureValue: $PropertyDef<'string', 'nullable', 'single'>;
+      requestId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SignatureDigest'
+       */
+      signatureDigest: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SignatureId'
+       */
+      signatureId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -233,10 +263,16 @@ export interface SignatureRecord extends $ObjectTypeDefinition {
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'Verified'
+       */
+      verified: $PropertyDef<'boolean', 'nullable', 'single'>;
     };
     rid: 'ri.SignatureRecord';
     status: 'ACTIVE';
-    titleProperty: 'entityId';
+    titleProperty: 'signatureId';
     type: 'object';
     visibility: undefined;
   };
@@ -246,7 +282,7 @@ export const SignatureRecord = {
   type: 'object',
   apiName: 'SignatureRecord',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'entityId',
+  primaryKeyApiName: 'signatureId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.SignatureRecord',

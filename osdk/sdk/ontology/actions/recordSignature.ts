@@ -11,6 +11,12 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace recordSignature {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -22,12 +28,6 @@ export namespace recordSignature {
       multiplicity: false;
       nullable: false;
       type: 'boolean';
-    };
-    entityId: {
-      displayName: 'EntityId';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
     };
     executionMode: {
       displayName: 'ExecutionMode';
@@ -41,20 +41,32 @@ export namespace recordSignature {
       nullable: false;
       type: 'string';
     };
-    isValid: {
-      displayName: 'IsValid';
-      multiplicity: false;
-      nullable: true;
-      type: 'boolean';
-    };
-    mstRootHash: {
-      displayName: 'MstRootHash';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
       type: 'string';
     };
-    signatureValue: {
-      displayName: 'SignatureValue';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    requestId: {
+      displayName: 'RequestId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    signatureDigest: {
+      displayName: 'SignatureDigest';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    signatureId: {
+      displayName: 'SignatureId';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -83,27 +95,37 @@ export namespace recordSignature {
       nullable: false;
       type: 'string';
     };
+    verified: {
+      displayName: 'Verified';
+      multiplicity: false;
+      nullable: true;
+      type: 'boolean';
+    };
   };
 
   /**
-   * Records a cryptographic signature against a signing envelope, validating the DID binding.
+   * Records a cryptographic signature against a signing request and its parent envelope.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
-
-    readonly entityId: ActionParam.PrimitiveType<'string'>;
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isValid?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly mstRootHash?: ActionParam.PrimitiveType<'string'> | null;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly signatureValue: ActionParam.PrimitiveType<'string'>;
+    readonly requestId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly signatureDigest: ActionParam.PrimitiveType<'string'>;
+
+    readonly signatureId: ActionParam.PrimitiveType<'string'>;
 
     readonly signedAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -112,12 +134,14 @@ export namespace recordSignature {
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly validationDigest: ActionParam.PrimitiveType<'string'>;
+
+    readonly verified?: ActionParam.PrimitiveType<'boolean'> | null;
   }
 
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Records a cryptographic signature against a signing envelope, validating the DID binding.
+     * Records a cryptographic signature against a signing request and its parent envelope.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: recordSignature.Params,
@@ -132,29 +156,32 @@ export namespace recordSignature {
 }
 
 /**
- * Records a cryptographic signature against a signing envelope, validating the DID binding.
+ * Records a cryptographic signature against a signing request and its parent envelope.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
- * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isValid]
- * @param {ActionParam.PrimitiveType<"string">} [mstRootHash]
- * @param {ActionParam.PrimitiveType<"string">} signatureValue
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} [requestId]
+ * @param {ActionParam.PrimitiveType<"string">} signatureDigest
+ * @param {ActionParam.PrimitiveType<"string">} signatureId
  * @param {ActionParam.PrimitiveType<"timestamp">} signedAt
  * @param {ActionParam.PrimitiveType<"string">} signerDid
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
+ * @param {ActionParam.PrimitiveType<"boolean">} [verified]
  */
 export interface recordSignature extends ActionDefinition<recordSignature.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'recordSignature';
-    description: 'Records a cryptographic signature against a signing envelope, validating the DID binding.';
+    description: 'Records a cryptographic signature against a signing request and its parent envelope.';
     displayName: 'Record Signature';
     modifiedEntities: {
       SignatureRecord: {

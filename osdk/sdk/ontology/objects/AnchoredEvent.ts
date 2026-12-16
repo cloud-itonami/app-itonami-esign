@@ -1,7 +1,6 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { SignatureRecord } from './SignatureRecord.js';
 import type { CompletedEvent } from './CompletedEvent.js';
 import type {
   PropertyKeys as $PropertyKeys,
@@ -18,25 +17,33 @@ import type {
 
 export namespace AnchoredEvent {
   export type PropertyKeys =
+    | 'anchorConfirmed'
     | 'anchoredAt'
-    | 'anchorStatus'
-    | 'anchorTxHash'
-    | 'chainId'
+    | 'anchorId'
+    | 'canonicalTargetId'
+    | 'completedEventId'
     | 'createdAt'
     | 'egressPermitted'
-    | 'entityId'
     | 'executionMode'
-    | 'gasUsed'
     | 'governanceStatus'
+    | 'ipfsCid'
+    | 'mstRoot'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly completion: $SingleLinkAccessor<CompletedEvent>;
-    readonly signature: $SingleLinkAccessor<SignatureRecord>;
+    readonly completedEvent: $SingleLinkAccessor<CompletedEvent>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'AnchorConfirmed'
+     */
+    readonly anchorConfirmed: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
@@ -46,21 +53,21 @@ export namespace AnchoredEvent {
     /**
      *   property status: active
      *
-     *   display name: 'AnchorStatus'
+     *   display name: 'AnchorId'
      */
-    readonly anchorStatus: $PropType['string'] | undefined;
+    readonly anchorId: $PropType['string'];
     /**
      *   property status: active
      *
-     *   display name: 'AnchorTxHash'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly anchorTxHash: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ChainId'
+     *   display name: 'CompletedEventId'
      */
-    readonly chainId: $PropType['integer'] | undefined;
+    readonly completedEventId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -76,27 +83,39 @@ export namespace AnchoredEvent {
     /**
      *   property status: active
      *
-     *   display name: 'EntityId'
-     */
-    readonly entityId: $PropType['string'];
-    /**
-     *   property status: active
-     *
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'GasUsed'
-     */
-    readonly gasUsed: $PropType['double'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'GovernanceStatus'
      */
     readonly governanceStatus: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'IpfsCid'
+     */
+    readonly ipfsCid: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'MstRoot'
+     */
+    readonly mstRoot: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -130,16 +149,16 @@ export interface AnchoredEvent extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'AnchoredEvent';
-  primaryKeyApiName: 'entityId';
+  primaryKeyApiName: 'anchorId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: AnchoredEvent.ObjectSet;
     props: AnchoredEvent.Props;
     linksType: AnchoredEvent.Links;
     strictProps: AnchoredEvent.StrictProps;
-    requiredProps: 'entityId';
+    requiredProps: 'anchorId';
     apiName: 'AnchoredEvent';
-    description: 'An L2 on-chain anchoring event recorded via the com.etzhayyim.esign.anchoredEvent lexicon, delegating to anchor-cron.';
+    description: 'An L2-anchored event recording a completed signing lifecycle, per the anchoredEvent lexicon.';
     displayName: 'Anchored Event';
     icon: {
       type: 'blueprint';
@@ -148,19 +167,24 @@ export interface AnchoredEvent extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      completion: $ObjectMetadata.Link<CompletedEvent, false>;
-      signature: $ObjectMetadata.Link<SignatureRecord, false>;
+      completedEvent: $ObjectMetadata.Link<CompletedEvent, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'entityId';
+    primaryKeyApiName: 'anchorId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'AnchorConfirmed'
+       */
+      anchorConfirmed: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -170,21 +194,21 @@ export interface AnchoredEvent extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'AnchorStatus'
+       *   display name: 'AnchorId'
        */
-      anchorStatus: $PropertyDef<'string', 'nullable', 'single'>;
+      anchorId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'AnchorTxHash'
+       *   display name: 'CanonicalTargetId'
        */
-      anchorTxHash: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ChainId'
+       *   display name: 'CompletedEventId'
        */
-      chainId: $PropertyDef<'integer', 'nullable', 'single'>;
+      completedEventId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -200,27 +224,39 @@ export interface AnchoredEvent extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'EntityId'
-       */
-      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'ExecutionMode'
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'GasUsed'
-       */
-      gasUsed: $PropertyDef<'double', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'GovernanceStatus'
        */
       governanceStatus: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'IpfsCid'
+       */
+      ipfsCid: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'MstRoot'
+       */
+      mstRoot: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -236,7 +272,7 @@ export interface AnchoredEvent extends $ObjectTypeDefinition {
     };
     rid: 'ri.AnchoredEvent';
     status: 'ACTIVE';
-    titleProperty: 'entityId';
+    titleProperty: 'anchorId';
     type: 'object';
     visibility: undefined;
   };
@@ -246,7 +282,7 @@ export const AnchoredEvent = {
   type: 'object',
   apiName: 'AnchoredEvent',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'entityId',
+  primaryKeyApiName: 'anchorId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.AnchoredEvent',
