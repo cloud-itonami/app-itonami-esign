@@ -14,6 +14,8 @@ export {
   AnchoredEvent,
   CompletedEvent,
   DeclineRecord,
+  RepositoryAnchor,
+  SekaiShushuDomain,
   SignatureRecord,
   SigningEnvelope,
   SigningRequest,

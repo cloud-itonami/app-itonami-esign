@@ -2,7 +2,7 @@
   "actionTypes": {
     "anchor-completed-event": {
       "apiName": "anchor-completed-event",
-      "description": "Delegates an L2 anchoring request to anchor-cron for a completed signing event.",
+      "description": "Anchors a completed signing event to L2 with MST root and IPFS CID.",
       "displayName": "Anchor Completed Event",
       "operations": [
         {
@@ -11,21 +11,21 @@
         }
       ],
       "parameters": {
-        "anchorStatus": {
+        "anchorConfirmed": {
           "dataType": {
-            "type": "string"
+            "type": "boolean"
           },
           "description": "",
-          "displayName": "AnchorStatus",
+          "displayName": "AnchorConfirmed",
           "required": false,
           "typeClasses": []
         },
-        "anchorTxHash": {
+        "anchorId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "AnchorTxHash",
+          "displayName": "AnchorId",
           "required": true,
           "typeClasses": []
         },
@@ -38,13 +38,22 @@
           "required": true,
           "typeClasses": []
         },
-        "chainId": {
+        "canonicalTargetId": {
           "dataType": {
-            "type": "integer"
+            "type": "string"
           },
           "description": "",
-          "displayName": "ChainId",
-          "required": true,
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
+        "completedEventId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CompletedEventId",
+          "required": false,
           "typeClasses": []
         },
         "createdAt": {
@@ -62,15 +71,6 @@
           },
           "description": "",
           "displayName": "EgressPermitted",
-          "required": true,
-          "typeClasses": []
-        },
-        "entityId": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "EntityId",
           "required": true,
           "typeClasses": []
         },
@@ -100,15 +100,6 @@
               }
             }
           }
-        },
-        "gasUsed": {
-          "dataType": {
-            "type": "double"
-          },
-          "description": "",
-          "displayName": "GasUsed",
-          "required": false,
-          "typeClasses": []
         },
         "governanceStatus": {
           "dataType": {
@@ -144,6 +135,42 @@
               }
             }
           }
+        },
+        "ipfsCid": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "IpfsCid",
+          "required": true,
+          "typeClasses": []
+        },
+        "mstRoot": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "MstRoot",
+          "required": true,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
         },
         "updatedAt": {
           "dataType": {
@@ -169,7 +196,7 @@
     },
     "approve-signing-request": {
       "apiName": "approve-signing-request",
-      "description": "Approves a pending signing request, transitioning it to the processing state.",
+      "description": "Approves a pending signing request, transitioning it to an approved state.",
       "displayName": "Approve Signing Request",
       "operations": [
         {
@@ -178,12 +205,30 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
           },
           "description": "",
           "displayName": "CreatedAt",
+          "required": true,
+          "typeClasses": []
+        },
+        "deadline": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "Deadline",
           "required": true,
           "typeClasses": []
         },
@@ -196,13 +241,13 @@
           "required": true,
           "typeClasses": []
         },
-        "entityId": {
+        "envelopeId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "EntityId",
-          "required": true,
+          "displayName": "EnvelopeId",
+          "required": false,
           "typeClasses": []
         },
         "executionMode": {
@@ -267,39 +312,57 @@
             }
           }
         },
-        "isApproved": {
-          "dataType": {
-            "type": "boolean"
-          },
-          "description": "",
-          "displayName": "IsApproved",
-          "required": false,
-          "typeClasses": []
-        },
-        "requestedAt": {
+        "issuedAt": {
           "dataType": {
             "type": "timestamp"
           },
           "description": "",
-          "displayName": "RequestedAt",
-          "required": true,
+          "displayName": "IssuedAt",
+          "required": false,
           "typeClasses": []
         },
-        "requesterDid": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "RequesterDid",
-          "required": true,
+          "displayName": "OntologyVerificationState",
+          "required": false,
           "typeClasses": []
         },
-        "targetEnvelopeId": {
+        "repositoryAnchorId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "TargetEnvelopeId",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "requestId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RequestId",
+          "required": true,
+          "typeClasses": []
+        },
+        "status": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "Status",
+          "required": true,
+          "typeClasses": []
+        },
+        "targetDid": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "TargetDid",
           "required": true,
           "typeClasses": []
         },
@@ -309,15 +372,6 @@
           },
           "description": "",
           "displayName": "UpdatedAt",
-          "required": false,
-          "typeClasses": []
-        },
-        "urgencyLevel": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "UrgencyLevel",
           "required": false,
           "typeClasses": []
         },
@@ -336,7 +390,7 @@
     },
     "issue-decline": {
       "apiName": "issue-decline",
-      "description": "Records a formal decline of a signing envelope via the declineEnvelope procedure.",
+      "description": "Issues a decline against a signing request with a documented reason.",
       "displayName": "Issue Decline",
       "operations": [
         {
@@ -345,6 +399,15 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -354,12 +417,12 @@
           "required": true,
           "typeClasses": []
         },
-        "declineReason": {
+        "declineId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "DeclineReason",
+          "displayName": "DeclineId",
           "required": true,
           "typeClasses": []
         },
@@ -372,12 +435,12 @@
           "required": true,
           "typeClasses": []
         },
-        "declinerDid": {
+        "decliningDid": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "DeclinerDid",
+          "displayName": "DecliningDid",
           "required": true,
           "typeClasses": []
         },
@@ -387,15 +450,6 @@
           },
           "description": "",
           "displayName": "EgressPermitted",
-          "required": true,
-          "typeClasses": []
-        },
-        "entityId": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "EntityId",
           "required": true,
           "typeClasses": []
         },
@@ -461,21 +515,39 @@
             }
           }
         },
-        "isFinal": {
-          "dataType": {
-            "type": "boolean"
-          },
-          "description": "",
-          "displayName": "IsFinal",
-          "required": false,
-          "typeClasses": []
-        },
-        "targetEnvelopeId": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "TargetEnvelopeId",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "reason": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "Reason",
+          "required": true,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "requestId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RequestId",
           "required": false,
           "typeClasses": []
         },
@@ -503,7 +575,7 @@
     },
     "record-signature": {
       "apiName": "record-signature",
-      "description": "Records a cryptographic signature against a signing envelope, validating the DID binding.",
+      "description": "Records a cryptographic signature against a signing request and its parent envelope.",
       "displayName": "Record Signature",
       "operations": [
         {
@@ -512,6 +584,15 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -527,15 +608,6 @@
           },
           "description": "",
           "displayName": "EgressPermitted",
-          "required": true,
-          "typeClasses": []
-        },
-        "entityId": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "EntityId",
           "required": true,
           "typeClasses": []
         },
@@ -601,30 +673,48 @@
             }
           }
         },
-        "isValid": {
-          "dataType": {
-            "type": "boolean"
-          },
-          "description": "",
-          "displayName": "IsValid",
-          "required": false,
-          "typeClasses": []
-        },
-        "mstRootHash": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "MstRootHash",
+          "displayName": "OntologyVerificationState",
           "required": false,
           "typeClasses": []
         },
-        "signatureValue": {
+        "repositoryAnchorId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "SignatureValue",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "requestId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RequestId",
+          "required": false,
+          "typeClasses": []
+        },
+        "signatureDigest": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "SignatureDigest",
+          "required": true,
+          "typeClasses": []
+        },
+        "signatureId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "SignatureId",
           "required": true,
           "typeClasses": []
         },
@@ -663,6 +753,15 @@
           "displayName": "ValidationDigest",
           "required": true,
           "typeClasses": []
+        },
+        "verified": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "Verified",
+          "required": false,
+          "typeClasses": []
         }
       },
       "rid": "ri.action.record-signature",
@@ -670,7 +769,7 @@
     },
     "submit-signing-envelope": {
       "apiName": "submit-signing-envelope",
-      "description": "Creates a new signing envelope record and initiates the DID-bound signing workflow.",
+      "description": "Creates a new signing envelope with a document digest and initiates the signing lifecycle.",
       "displayName": "Submit Signing Envelope",
       "operations": [
         {
@@ -679,12 +778,12 @@
         }
       ],
       "parameters": {
-        "actorDid": {
+        "canonicalTargetId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "ActorDid",
+          "displayName": "CanonicalTargetId",
           "required": false,
           "typeClasses": []
         },
@@ -697,12 +796,12 @@
           "required": true,
           "typeClasses": []
         },
-        "documentHash": {
+        "documentDigest": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "DocumentHash",
+          "displayName": "DocumentDigest",
           "required": true,
           "typeClasses": []
         },
@@ -715,21 +814,12 @@
           "required": true,
           "typeClasses": []
         },
-        "entityId": {
+        "envelopeId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "EntityId",
-          "required": true,
-          "typeClasses": []
-        },
-        "envelopeCid": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "EnvelopeCid",
+          "displayName": "EnvelopeId",
           "required": true,
           "typeClasses": []
         },
@@ -795,21 +885,39 @@
             }
           }
         },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "originatorDid": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OriginatorDid",
+          "required": true,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
         "status": {
           "dataType": {
             "type": "string"
           },
           "description": "",
           "displayName": "Status",
-          "required": false,
-          "typeClasses": []
-        },
-        "submittedAt": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "SubmittedAt",
           "required": true,
           "typeClasses": []
         },
@@ -838,117 +946,109 @@
   },
   "actionTypesFullMetadata": {},
   "interfaceTypes": {
-    "DomainGovernedArtifact": {
+    "gov.DomainGovernedArtifact": {
       "allExtendsInterfaces": [],
       "allLinks": {},
       "allProperties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "allPropertiesV2": {},
-      "apiName": "DomainGovernedArtifact",
-      "description": "Common governed interface for cloud-itonami/app-itonami-esign under ADR-2608130100 and ADR-0093.",
+      "apiName": "gov.DomainGovernedArtifact",
+      "description": "Canonical governed artifact interface imported from west-manifest governance-core.",
       "displayName": "DomainGovernedArtifact",
       "extendsInterfaces": [],
       "implementedByObjectTypes": [],
       "links": {},
       "properties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "propertiesV2": {},
-      "rid": "ri.interface.DomainGovernedArtifact"
+      "rid": "ri.interface.gov.DomainGovernedArtifact"
     }
   },
   "objectTypes": {
     "AnchoredEvent": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -957,20 +1057,11 @@
       },
       "linkTypes": [
         {
-          "apiName": "signature",
+          "apiName": "completedEvent",
           "cardinality": "ONE",
-          "displayName": "signature",
-          "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.SignatureRecord.signature-anchored-by.AnchoredEvent",
-          "objectTypeApiName": "SignatureRecord",
-          "status": "ACTIVE"
-        },
-        {
-          "apiName": "completion",
-          "cardinality": "ONE",
-          "displayName": "completion",
-          "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.CompletedEvent.completion-anchors-event.AnchoredEvent",
+          "displayName": "completedEvent",
+          "foreignKeyPropertyApiName": "completedEventId",
+          "linkTypeRid": "ri.CompletedEvent.completed-event-anchored-by.AnchoredEvent",
           "objectTypeApiName": "CompletedEvent",
           "status": "ACTIVE"
         }
@@ -979,7 +1070,7 @@
         "aliases": [],
         "apiName": "AnchoredEvent",
         "datasources": [],
-        "description": "An L2 on-chain anchoring event recorded via the com.etzhayyim.esign.anchoredEvent lexicon, delegating to anchor-cron.",
+        "description": "An L2-anchored event recording a completed signing lifecycle, per the anchoredEvent lexicon.",
         "displayName": "Anchored Event",
         "icon": {
           "color": "#2D72D2",
@@ -987,26 +1078,26 @@
           "type": "blueprint"
         },
         "pluralDisplayName": "",
-        "primaryKey": "entityId",
+        "primaryKey": "anchorId",
         "properties": {
-          "anchorStatus": {
+          "anchorConfirmed": {
             "dataType": {
-              "type": "string"
+              "type": "boolean"
             },
-            "displayName": "AnchorStatus",
-            "rid": "ri.AnchoredEvent.anchorStatus",
+            "displayName": "AnchorConfirmed",
+            "rid": "ri.AnchoredEvent.anchorConfirmed",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "anchorTxHash": {
+          "anchorId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "AnchorTxHash",
-            "rid": "ri.AnchoredEvent.anchorTxHash",
+            "displayName": "AnchorId",
+            "rid": "ri.AnchoredEvent.anchorId",
             "status": {
               "type": "active"
             },
@@ -1025,12 +1116,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "chainId": {
+          "canonicalTargetId": {
             "dataType": {
-              "type": "integer"
+              "type": "string"
             },
-            "displayName": "ChainId",
-            "rid": "ri.AnchoredEvent.chainId",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.AnchoredEvent.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "completedEventId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CompletedEventId",
+            "rid": "ri.AnchoredEvent.completedEventId",
             "status": {
               "type": "active"
             },
@@ -1061,18 +1164,6 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "entityId": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "EntityId",
-            "rid": "ri.AnchoredEvent.entityId",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
           "executionMode": {
             "dataType": {
               "type": "string"
@@ -1085,24 +1176,60 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "gasUsed": {
-            "dataType": {
-              "type": "double"
-            },
-            "displayName": "GasUsed",
-            "rid": "ri.AnchoredEvent.gasUsed",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
           "governanceStatus": {
             "dataType": {
               "type": "string"
             },
             "displayName": "GovernanceStatus",
             "rid": "ri.AnchoredEvent.governanceStatus",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ipfsCid": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "IpfsCid",
+            "rid": "ri.AnchoredEvent.ipfsCid",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "mstRoot": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "MstRoot",
+            "rid": "ri.AnchoredEvent.mstRoot",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.AnchoredEvent.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.AnchoredEvent.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1136,14 +1263,14 @@
         },
         "rid": "ri.AnchoredEvent",
         "status": "ACTIVE",
-        "titleProperty": "entityId"
+        "titleProperty": "anchorId"
       },
       "sharedPropertyTypeMapping": {}
     },
     "CompletedEvent": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1152,10 +1279,19 @@
       },
       "linkTypes": [
         {
-          "apiName": "anchoredEvents",
+          "apiName": "envelope",
+          "cardinality": "ONE",
+          "displayName": "envelope",
+          "foreignKeyPropertyApiName": "envelopeId",
+          "linkTypeRid": "ri.SigningEnvelope.envelope-completes-to-event.CompletedEvent",
+          "objectTypeApiName": "SigningEnvelope",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "anchors",
           "cardinality": "MANY",
-          "displayName": "anchoredEvents",
-          "linkTypeRid": "ri.CompletedEvent.completion-anchors-event.AnchoredEvent",
+          "displayName": "anchors",
+          "linkTypeRid": "ri.CompletedEvent.completed-event-anchored-by.AnchoredEvent",
           "objectTypeApiName": "AnchoredEvent",
           "status": "ACTIVE"
         }
@@ -1164,7 +1300,7 @@
         "aliases": [],
         "apiName": "CompletedEvent",
         "datasources": [],
-        "description": "A record of a fully completed signing lifecycle via the com.etzhayyim.esign.completedEvent lexicon, signaling readiness for anchoring.",
+        "description": "A completed signing event recording the final state of a signing envelope lifecycle.",
         "displayName": "Completed Event",
         "icon": {
           "color": "#2D72D2",
@@ -1172,14 +1308,14 @@
           "type": "blueprint"
         },
         "pluralDisplayName": "",
-        "primaryKey": "entityId",
+        "primaryKey": "completedEventId",
         "properties": {
-          "anchorReady": {
+          "canonicalTargetId": {
             "dataType": {
-              "type": "boolean"
+              "type": "string"
             },
-            "displayName": "AnchorReady",
-            "rid": "ri.CompletedEvent.anchorReady",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.CompletedEvent.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1198,12 +1334,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "completionHash": {
+          "completedEventId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "CompletionHash",
-            "rid": "ri.CompletedEvent.completionHash",
+            "displayName": "CompletedEventId",
+            "rid": "ri.CompletedEvent.completedEventId",
             "status": {
               "type": "active"
             },
@@ -1234,12 +1370,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "entityId": {
+          "envelopeId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "EntityId",
-            "rid": "ri.CompletedEvent.entityId",
+            "displayName": "EnvelopeId",
+            "rid": "ri.CompletedEvent.envelopeId",
             "status": {
               "type": "active"
             },
@@ -1258,12 +1394,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "finalEnvelopeId": {
+          "fullySigned": {
             "dataType": {
-              "type": "string"
+              "type": "boolean"
             },
-            "displayName": "FinalEnvelopeId",
-            "rid": "ri.CompletedEvent.finalEnvelopeId",
+            "displayName": "FullySigned",
+            "rid": "ri.CompletedEvent.fullySigned",
             "status": {
               "type": "active"
             },
@@ -1276,6 +1412,42 @@
             },
             "displayName": "GovernanceStatus",
             "rid": "ri.CompletedEvent.governanceStatus",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.CompletedEvent.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.CompletedEvent.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "requiredSignatures": {
+            "dataType": {
+              "type": "integer"
+            },
+            "displayName": "RequiredSignatures",
+            "rid": "ri.CompletedEvent.requiredSignatures",
             "status": {
               "type": "active"
             },
@@ -1321,14 +1493,14 @@
         },
         "rid": "ri.CompletedEvent",
         "status": "ACTIVE",
-        "titleProperty": "entityId"
+        "titleProperty": "completedEventId"
       },
       "sharedPropertyTypeMapping": {}
     },
     "DeclineRecord": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1337,11 +1509,12 @@
       },
       "linkTypes": [
         {
-          "apiName": "declines",
-          "cardinality": "MANY",
-          "displayName": "declines",
-          "linkTypeRid": "ri.DeclineRecord.decline-targets-envelope.SigningEnvelope",
-          "objectTypeApiName": "SigningEnvelope",
+          "apiName": "request",
+          "cardinality": "ONE",
+          "displayName": "request",
+          "foreignKeyPropertyApiName": "requestId",
+          "linkTypeRid": "ri.SigningRequest.request-yields-decline.DeclineRecord",
+          "objectTypeApiName": "SigningRequest",
           "status": "ACTIVE"
         }
       ],
@@ -1349,7 +1522,7 @@
         "aliases": [],
         "apiName": "DeclineRecord",
         "datasources": [],
-        "description": "A record of a declined signing envelope via the com.etzhayyim.esign.declineEnvelope procedure.",
+        "description": "A record of a declined signing request, issued via the declineEnvelope procedure.",
         "displayName": "Decline Record",
         "icon": {
           "color": "#2D72D2",
@@ -1357,8 +1530,20 @@
           "type": "blueprint"
         },
         "pluralDisplayName": "",
-        "primaryKey": "entityId",
+        "primaryKey": "declineId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.DeclineRecord.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1371,12 +1556,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "declineReason": {
+          "declineId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "DeclineReason",
-            "rid": "ri.DeclineRecord.declineReason",
+            "displayName": "DeclineId",
+            "rid": "ri.DeclineRecord.declineId",
             "status": {
               "type": "active"
             },
@@ -1395,12 +1580,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "declinerDid": {
+          "decliningDid": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "DeclinerDid",
-            "rid": "ri.DeclineRecord.declinerDid",
+            "displayName": "DecliningDid",
+            "rid": "ri.DeclineRecord.decliningDid",
             "status": {
               "type": "active"
             },
@@ -1413,18 +1598,6 @@
             },
             "displayName": "EgressPermitted",
             "rid": "ri.DeclineRecord.egressPermitted",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "entityId": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "EntityId",
-            "rid": "ri.DeclineRecord.entityId",
             "status": {
               "type": "active"
             },
@@ -1455,24 +1628,48 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isFinal": {
+          "ontologyVerificationState": {
             "dataType": {
-              "type": "boolean"
+              "type": "string"
             },
-            "displayName": "IsFinal",
-            "rid": "ri.DeclineRecord.isFinal",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.DeclineRecord.ontologyVerificationState",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "targetEnvelopeId": {
+          "reason": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "TargetEnvelopeId",
-            "rid": "ri.DeclineRecord.targetEnvelopeId",
+            "displayName": "Reason",
+            "rid": "ri.DeclineRecord.reason",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.DeclineRecord.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "requestId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RequestId",
+            "rid": "ri.DeclineRecord.requestId",
             "status": {
               "type": "active"
             },
@@ -1506,14 +1703,14 @@
         },
         "rid": "ri.DeclineRecord",
         "status": "ACTIVE",
-        "titleProperty": "entityId"
+        "titleProperty": "declineId"
       },
       "sharedPropertyTypeMapping": {}
     },
     "SignatureRecord": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1522,20 +1719,12 @@
       },
       "linkTypes": [
         {
-          "apiName": "envelope",
+          "apiName": "request",
           "cardinality": "ONE",
-          "displayName": "envelope",
-          "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.SigningEnvelope.envelope-has-signature.SignatureRecord",
-          "objectTypeApiName": "SigningEnvelope",
-          "status": "ACTIVE"
-        },
-        {
-          "apiName": "anchoredEvents",
-          "cardinality": "MANY",
-          "displayName": "anchoredEvents",
-          "linkTypeRid": "ri.SignatureRecord.signature-anchored-by.AnchoredEvent",
-          "objectTypeApiName": "AnchoredEvent",
+          "displayName": "request",
+          "foreignKeyPropertyApiName": "requestId",
+          "linkTypeRid": "ri.SigningRequest.request-yields-signature.SignatureRecord",
+          "objectTypeApiName": "SigningRequest",
           "status": "ACTIVE"
         }
       ],
@@ -1543,7 +1732,7 @@
         "aliases": [],
         "apiName": "SignatureRecord",
         "datasources": [],
-        "description": "A cryptographic signature bound to a DID, produced via the com.etzhayyim.esign.signEnvelope procedure.",
+        "description": "A cryptographic signature record bound to a signing envelope and a specific signer.",
         "displayName": "Signature Record",
         "icon": {
           "color": "#2D72D2",
@@ -1551,8 +1740,20 @@
           "type": "blueprint"
         },
         "pluralDisplayName": "",
-        "primaryKey": "entityId",
+        "primaryKey": "signatureId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.SignatureRecord.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1571,18 +1772,6 @@
             },
             "displayName": "EgressPermitted",
             "rid": "ri.SignatureRecord.egressPermitted",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "entityId": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "EntityId",
-            "rid": "ri.SignatureRecord.entityId",
             "status": {
               "type": "active"
             },
@@ -1613,36 +1802,60 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isValid": {
+          "ontologyVerificationState": {
             "dataType": {
-              "type": "boolean"
+              "type": "string"
             },
-            "displayName": "IsValid",
-            "rid": "ri.SignatureRecord.isValid",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.SignatureRecord.ontologyVerificationState",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "mstRootHash": {
+          "repositoryAnchorId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "MstRootHash",
-            "rid": "ri.SignatureRecord.mstRootHash",
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.SignatureRecord.repositoryAnchorId",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "signatureValue": {
+          "requestId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "SignatureValue",
-            "rid": "ri.SignatureRecord.signatureValue",
+            "displayName": "RequestId",
+            "rid": "ri.SignatureRecord.requestId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "signatureDigest": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "SignatureDigest",
+            "rid": "ri.SignatureRecord.signatureDigest",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "signatureId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "SignatureId",
+            "rid": "ri.SignatureRecord.signatureId",
             "status": {
               "type": "active"
             },
@@ -1696,18 +1909,30 @@
             },
             "typeClasses": [],
             "visibility": "NORMAL"
+          },
+          "verified": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "Verified",
+            "rid": "ri.SignatureRecord.verified",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
           }
         },
         "rid": "ri.SignatureRecord",
         "status": "ACTIVE",
-        "titleProperty": "entityId"
+        "titleProperty": "signatureId"
       },
       "sharedPropertyTypeMapping": {}
     },
     "SigningEnvelope": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1716,29 +1941,37 @@
       },
       "linkTypes": [
         {
-          "apiName": "signatures",
+          "apiName": "requests",
           "cardinality": "MANY",
-          "displayName": "signatures",
-          "linkTypeRid": "ri.SigningEnvelope.envelope-has-signature.SignatureRecord",
-          "objectTypeApiName": "SignatureRecord",
-          "status": "ACTIVE"
-        },
-        {
-          "apiName": "envelope",
-          "cardinality": "ONE",
-          "displayName": "envelope",
-          "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.SigningRequest.request-targets-envelope.SigningEnvelope",
+          "displayName": "requests",
+          "linkTypeRid": "ri.SigningEnvelope.envelope-contains-request.SigningRequest",
           "objectTypeApiName": "SigningRequest",
           "status": "ACTIVE"
         },
         {
-          "apiName": "envelopeRef4",
+          "apiName": "completedEvents",
+          "cardinality": "MANY",
+          "displayName": "completedEvents",
+          "linkTypeRid": "ri.SigningEnvelope.envelope-completes-to-event.CompletedEvent",
+          "objectTypeApiName": "CompletedEvent",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "repositoryAnchor",
           "cardinality": "ONE",
-          "displayName": "envelopeRef4",
-          "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.DeclineRecord.decline-targets-envelope.SigningEnvelope",
-          "objectTypeApiName": "DeclineRecord",
+          "displayName": "repositoryAnchor",
+          "foreignKeyPropertyApiName": "repositoryAnchorId",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.etzhayyim-esign-to-repository-anchor.SigningEnvelope",
+          "objectTypeApiName": "gov.RepositoryAnchor",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "canonicalDomain",
+          "cardinality": "ONE",
+          "displayName": "canonicalDomain",
+          "foreignKeyPropertyApiName": "canonicalTargetId",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.etzhayyim-esign-to-canonical-parent.SigningEnvelope",
+          "objectTypeApiName": "oac.SekaiShushuDomain",
           "status": "ACTIVE"
         }
       ],
@@ -1746,7 +1979,7 @@
         "aliases": [],
         "apiName": "SigningEnvelope",
         "datasources": [],
-        "description": "A document envelope submitted for DID-bound signing, carrying the canonical envelope record from the com.etzhayyim.esign.envelope lexicon.",
+        "description": "A DID-bound document envelope submitted for multi-party signing under the etzhayyim-esign substrate.",
         "displayName": "Signing Envelope",
         "icon": {
           "color": "#2D72D2",
@@ -1754,14 +1987,14 @@
           "type": "blueprint"
         },
         "pluralDisplayName": "",
-        "primaryKey": "entityId",
+        "primaryKey": "envelopeId",
         "properties": {
-          "actorDid": {
+          "canonicalTargetId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "ActorDid",
-            "rid": "ri.SigningEnvelope.actorDid",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.SigningEnvelope.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1780,12 +2013,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "documentHash": {
+          "documentDigest": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "DocumentHash",
-            "rid": "ri.SigningEnvelope.documentHash",
+            "displayName": "DocumentDigest",
+            "rid": "ri.SigningEnvelope.documentDigest",
             "status": {
               "type": "active"
             },
@@ -1804,24 +2037,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "entityId": {
+          "envelopeId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "EntityId",
-            "rid": "ri.SigningEnvelope.entityId",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "envelopeCid": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "EnvelopeCid",
-            "rid": "ri.SigningEnvelope.envelopeCid",
+            "displayName": "EnvelopeId",
+            "rid": "ri.SigningEnvelope.envelopeId",
             "status": {
               "type": "active"
             },
@@ -1852,24 +2073,48 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "status": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "Status",
-            "rid": "ri.SigningEnvelope.status",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.SigningEnvelope.ontologyVerificationState",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "submittedAt": {
+          "originatorDid": {
             "dataType": {
-              "type": "timestamp"
+              "type": "string"
             },
-            "displayName": "SubmittedAt",
-            "rid": "ri.SigningEnvelope.submittedAt",
+            "displayName": "OriginatorDid",
+            "rid": "ri.SigningEnvelope.originatorDid",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.SigningEnvelope.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "status": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Status",
+            "rid": "ri.SigningEnvelope.status",
             "status": {
               "type": "active"
             },
@@ -1903,14 +2148,14 @@
         },
         "rid": "ri.SigningEnvelope",
         "status": "ACTIVE",
-        "titleProperty": "entityId"
+        "titleProperty": "envelopeId"
       },
       "sharedPropertyTypeMapping": {}
     },
     "SigningRequest": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1919,11 +2164,28 @@
       },
       "linkTypes": [
         {
-          "apiName": "requests",
-          "cardinality": "MANY",
-          "displayName": "requests",
-          "linkTypeRid": "ri.SigningRequest.request-targets-envelope.SigningEnvelope",
+          "apiName": "envelope",
+          "cardinality": "ONE",
+          "displayName": "envelope",
+          "foreignKeyPropertyApiName": "envelopeId",
+          "linkTypeRid": "ri.SigningEnvelope.envelope-contains-request.SigningRequest",
           "objectTypeApiName": "SigningEnvelope",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "signatures",
+          "cardinality": "MANY",
+          "displayName": "signatures",
+          "linkTypeRid": "ri.SigningRequest.request-yields-signature.SignatureRecord",
+          "objectTypeApiName": "SignatureRecord",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "declines",
+          "cardinality": "MANY",
+          "displayName": "declines",
+          "linkTypeRid": "ri.SigningRequest.request-yields-decline.DeclineRecord",
+          "objectTypeApiName": "DeclineRecord",
           "status": "ACTIVE"
         }
       ],
@@ -1931,7 +2193,7 @@
         "aliases": [],
         "apiName": "SigningRequest",
         "datasources": [],
-        "description": "A procedure invocation record for the com.etzhayyim.esign.requestEnvelope lexicon, representing a request to initiate signing.",
+        "description": "A request for a specific party to sign a signing envelope, issued via the requestEnvelope procedure.",
         "displayName": "Signing Request",
         "icon": {
           "color": "#2D72D2",
@@ -1939,14 +2201,38 @@
           "type": "blueprint"
         },
         "pluralDisplayName": "",
-        "primaryKey": "entityId",
+        "primaryKey": "requestId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.SigningRequest.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
             },
             "displayName": "CreatedAt",
             "rid": "ri.SigningRequest.createdAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "deadline": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "Deadline",
+            "rid": "ri.SigningRequest.deadline",
             "status": {
               "type": "active"
             },
@@ -1965,12 +2251,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "entityId": {
+          "envelopeId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "EntityId",
-            "rid": "ri.SigningRequest.entityId",
+            "displayName": "EnvelopeId",
+            "rid": "ri.SigningRequest.envelopeId",
             "status": {
               "type": "active"
             },
@@ -2001,48 +2287,72 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isApproved": {
-            "dataType": {
-              "type": "boolean"
-            },
-            "displayName": "IsApproved",
-            "rid": "ri.SigningRequest.isApproved",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "requestedAt": {
+          "issuedAt": {
             "dataType": {
               "type": "timestamp"
             },
-            "displayName": "RequestedAt",
-            "rid": "ri.SigningRequest.requestedAt",
+            "displayName": "IssuedAt",
+            "rid": "ri.SigningRequest.issuedAt",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "requesterDid": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "RequesterDid",
-            "rid": "ri.SigningRequest.requesterDid",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.SigningRequest.ontologyVerificationState",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "targetEnvelopeId": {
+          "repositoryAnchorId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "TargetEnvelopeId",
-            "rid": "ri.SigningRequest.targetEnvelopeId",
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.SigningRequest.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "requestId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RequestId",
+            "rid": "ri.SigningRequest.requestId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "status": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Status",
+            "rid": "ri.SigningRequest.status",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "targetDid": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "TargetDid",
+            "rid": "ri.SigningRequest.targetDid",
             "status": {
               "type": "active"
             },
@@ -2055,18 +2365,6 @@
             },
             "displayName": "UpdatedAt",
             "rid": "ri.SigningRequest.updatedAt",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "urgencyLevel": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "UrgencyLevel",
-            "rid": "ri.SigningRequest.urgencyLevel",
             "status": {
               "type": "active"
             },
@@ -2088,57 +2386,179 @@
         },
         "rid": "ri.SigningRequest",
         "status": "ACTIVE",
-        "titleProperty": "entityId"
+        "titleProperty": "requestId"
+      },
+      "sharedPropertyTypeMapping": {}
+    },
+    "gov.RepositoryAnchor": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "etzhayyimEsignGovernedRecords",
+          "cardinality": "MANY",
+          "displayName": "etzhayyimEsignGovernedRecords",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.etzhayyim-esign-to-repository-anchor.SigningEnvelope",
+          "objectTypeApiName": "SigningEnvelope",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "gov.RepositoryAnchor",
+        "datasources": [],
+        "displayName": "Repository Anchor",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "repoId",
+        "properties": {
+          "org": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Owned Organization",
+            "rid": "ri.gov.RepositoryAnchor.org",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repoId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Repository ID",
+            "rid": "ri.gov.RepositoryAnchor.repoId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "verificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Verification State",
+            "rid": "ri.gov.RepositoryAnchor.verificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.gov.RepositoryAnchor",
+        "status": "ACTIVE",
+        "titleProperty": "repoId"
+      },
+      "sharedPropertyTypeMapping": {}
+    },
+    "oac.SekaiShushuDomain": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "etzhayyimEsignDomainItems",
+          "cardinality": "MANY",
+          "displayName": "etzhayyimEsignDomainItems",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.etzhayyim-esign-to-canonical-parent.SigningEnvelope",
+          "objectTypeApiName": "SigningEnvelope",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "oac.SekaiShushuDomain",
+        "datasources": [],
+        "displayName": "Sekai Shushu Domain",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "domainId",
+        "properties": {
+          "canonicalCode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Code",
+            "rid": "ri.oac.SekaiShushuDomain.canonicalCode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "domainId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Parent ID",
+            "rid": "ri.oac.SekaiShushuDomain.domainId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.oac.SekaiShushuDomain",
+        "status": "ACTIVE",
+        "titleProperty": "domainId"
       },
       "sharedPropertyTypeMapping": {}
     }
   },
   "ontology": {
     "apiName": "cloudItonamiAppItonamiEsign",
-    "description": "DID-bound, MST-recorded, L2-anchored document signing ontology for the religious-corp substrate, modeling signing envelopes, signatures, and on-chain anchoring events.",
+    "description": "DID-bound, MST-recorded, L2-anchored document signing ontology for the religious-corp substrate, governing signing envelopes, signatures, and anchored events.",
     "displayName": "Etzhayyim E-Sign Ontology",
     "rid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-esign-v1"
   },
   "queryTypes": {},
   "sharedPropertyTypes": {
-    "egressPermitted": {
-      "apiName": "egressPermitted",
+    "gov.egressPermitted": {
+      "apiName": "gov.egressPermitted",
       "dataType": {
         "type": "boolean"
       },
-      "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-      "displayName": "Egress Permitted",
-      "rid": "ri.spt.egressPermitted",
+      "displayName": "gov.egressPermitted",
+      "rid": "ri.spt.gov.egressPermitted",
       "typeClasses": []
     },
-    "executionMode": {
-      "apiName": "executionMode",
+    "gov.executionMode": {
+      "apiName": "gov.executionMode",
       "dataType": {
         "type": "string"
       },
-      "description": "Palantir OSDK governed execution mode.",
-      "displayName": "Execution Mode",
-      "rid": "ri.spt.executionMode",
+      "displayName": "gov.executionMode",
+      "rid": "ri.spt.gov.executionMode",
       "typeClasses": []
     },
-    "governanceStatus": {
-      "apiName": "governanceStatus",
+    "gov.governanceStatus": {
+      "apiName": "gov.governanceStatus",
       "dataType": {
         "type": "string"
       },
-      "description": "Fail-closed OSDK governance state.",
-      "displayName": "Governance Status",
-      "rid": "ri.spt.governanceStatus",
+      "displayName": "gov.governanceStatus",
+      "rid": "ri.spt.gov.governanceStatus",
       "typeClasses": []
     },
-    "validationDigest": {
-      "apiName": "validationDigest",
+    "gov.validationDigest": {
+      "apiName": "gov.validationDigest",
       "dataType": {
         "type": "string"
       },
-      "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-      "displayName": "Validation Digest",
-      "rid": "ri.spt.validationDigest",
+      "displayName": "gov.validationDigest",
+      "rid": "ri.spt.gov.validationDigest",
       "typeClasses": []
     }
   },

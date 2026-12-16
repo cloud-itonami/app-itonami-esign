@@ -1,9 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
-  defineInterface,
   defineLink,
   defineObject,
-  defineSharedPropertyType,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -31,51 +34,92 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-export const sptValidationDigest = defineSharedPropertyType({
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
   apiName: "validationDigest",
-  displayName: "Validation Digest",
-  type: "string",
-  description: "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptExecutionMode = defineSharedPropertyType({
+export const sptExecutionMode = importSharedPropertyType({
   apiName: "executionMode",
-  displayName: "Execution Mode",
-  type: "string",
-  description: "Palantir OSDK governed execution mode.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptEgressPermitted = defineSharedPropertyType({
+export const sptEgressPermitted = importSharedPropertyType({
   apiName: "egressPermitted",
-  displayName: "Egress Permitted",
-  type: "boolean",
-  description: "Green-Cross ADR-2608130100 egress posture (false by default).",
+  packageName: "gov",
+  typeHint: "boolean",
 });
-export const sptGovernanceStatus = defineSharedPropertyType({
+export const sptGovernanceStatus = importSharedPropertyType({
   apiName: "governanceStatus",
-  displayName: "Governance Status",
-  type: "string",
-  description: "Fail-closed OSDK governance state.",
+  packageName: "gov",
+  typeHint: "string",
 });
 
-export const domainGovernedArtifact = defineInterface({
-  apiName: "DomainGovernedArtifact",
-  displayName: "DomainGovernedArtifact",
-  description: "Common governed interface for cloud-itonami/app-itonami-esign under ADR-2608130100 and ADR-0093.",
-  properties: {
-    validationDigest: sptValidationDigest,
-    executionMode: sptExecutionMode,
-    egressPermitted: sptEgressPermitted,
-    governanceStatus: sptGovernanceStatus,
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
   },
-});
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.SekaiShushuDomain",
+  displayName: "Sekai Shushu Domain",
+  pluralDisplayName: "Sekai Shushu Domains",
+  primaryKeyPropertyApiName: "domainId",
+  titlePropertyApiName: "domainId",
+  properties: [
+    { apiName: "domainId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
 
 const interfaceMapping = [
   {
-    implements: domainGovernedArtifact,
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
     propertyMapping: [
-      { interfaceProperty: "validationDigest", mapsTo: "validationDigest" },
-      { interfaceProperty: "executionMode", mapsTo: "executionMode" },
-      { interfaceProperty: "egressPermitted", mapsTo: "egressPermitted" },
-      { interfaceProperty: "governanceStatus", mapsTo: "governanceStatus" },
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
     ],
   },
 ];
@@ -84,69 +128,22 @@ export const objSigningEnvelope = defineObject({
   apiName: "SigningEnvelope",
   displayName: "Signing Envelope",
   pluralDisplayName: "Signing Envelopes",
-  description: "A document envelope submitted for DID-bound signing, carrying the canonical envelope record from the com.etzhayyim.esign.envelope lexicon.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
+  description: "A DID-bound document envelope submitted for multi-party signing under the etzhayyim-esign substrate.",
+  primaryKeyPropertyApiName: "envelopeId",
+  titlePropertyApiName: "envelopeId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    entityId: str(),
-    envelopeCid: str(),
-    documentHash: str(),
-    submittedAt: ts(),
+    envelopeId: str(),
+    documentDigest: str(),
+    originatorDid: str(),
     status: str(),
-    actorDid: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objSignatureRecord = defineObject({
-  apiName: "SignatureRecord",
-  displayName: "Signature Record",
-  pluralDisplayName: "Signature Records",
-  description: "A cryptographic signature bound to a DID, produced via the com.etzhayyim.esign.signEnvelope procedure.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    signatureValue: str(),
-    signerDid: str(),
-    signedAt: ts(),
-    mstRootHash: str(),
-    isValid: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objAnchoredEvent = defineObject({
-  apiName: "AnchoredEvent",
-  displayName: "Anchored Event",
-  pluralDisplayName: "Anchored Events",
-  description: "An L2 on-chain anchoring event recorded via the com.etzhayyim.esign.anchoredEvent lexicon, delegating to anchor-cron.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    anchorTxHash: str(),
-    anchoredAt: ts(),
-    chainId: int(),
-    anchorStatus: str(),
-    gasUsed: dbl(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -156,21 +153,51 @@ export const objSigningRequest = defineObject({
   apiName: "SigningRequest",
   displayName: "Signing Request",
   pluralDisplayName: "Signing Requests",
-  description: "A procedure invocation record for the com.etzhayyim.esign.requestEnvelope lexicon, representing a request to initiate signing.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
+  description: "A request for a specific party to sign a signing envelope, issued via the requestEnvelope procedure.",
+  primaryKeyPropertyApiName: "requestId",
+  titlePropertyApiName: "requestId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    entityId: str(),
-    requesterDid: str(),
-    requestedAt: ts(),
-    targetEnvelopeId: str(),
-    urgencyLevel: str(),
-    isApproved: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    requestId: str(),
+    targetDid: str(),
+    deadline: ts(),
+    status: str(),
+    issuedAt: ts(),
+    envelopeId: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objSignatureRecord = defineObject({
+  apiName: "SignatureRecord",
+  displayName: "Signature Record",
+  pluralDisplayName: "Signature Records",
+  description: "A cryptographic signature record bound to a signing envelope and a specific signer.",
+  primaryKeyPropertyApiName: "signatureId",
+  titlePropertyApiName: "signatureId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    signatureId: str(),
+    signerDid: str(),
+    signatureDigest: str(),
+    signedAt: ts(),
+    verified: bool(),
+    requestId: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -180,21 +207,50 @@ export const objDeclineRecord = defineObject({
   apiName: "DeclineRecord",
   displayName: "Decline Record",
   pluralDisplayName: "Decline Records",
-  description: "A record of a declined signing envelope via the com.etzhayyim.esign.declineEnvelope procedure.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
+  description: "A record of a declined signing request, issued via the declineEnvelope procedure.",
+  primaryKeyPropertyApiName: "declineId",
+  titlePropertyApiName: "declineId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    entityId: str(),
-    declinerDid: str(),
+    declineId: str(),
+    decliningDid: str(),
+    reason: str(),
     declinedAt: ts(),
-    declineReason: str(),
-    targetEnvelopeId: str(),
-    isFinal: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    requestId: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objAnchoredEvent = defineObject({
+  apiName: "AnchoredEvent",
+  displayName: "Anchored Event",
+  pluralDisplayName: "Anchored Events",
+  description: "An L2-anchored event recording a completed signing lifecycle, per the anchoredEvent lexicon.",
+  primaryKeyPropertyApiName: "anchorId",
+  titlePropertyApiName: "anchorId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    anchorId: str(),
+    mstRoot: str(),
+    ipfsCid: str(),
+    anchoredAt: ts(),
+    anchorConfirmed: bool(),
+    completedEventId: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -204,30 +260,56 @@ export const objCompletedEvent = defineObject({
   apiName: "CompletedEvent",
   displayName: "Completed Event",
   pluralDisplayName: "Completed Events",
-  description: "A record of a fully completed signing lifecycle via the com.etzhayyim.esign.completedEvent lexicon, signaling readiness for anchoring.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
+  description: "A completed signing event recording the final state of a signing envelope lifecycle.",
+  primaryKeyPropertyApiName: "completedEventId",
+  titlePropertyApiName: "completedEventId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    entityId: str(),
-    completedAt: ts(),
-    finalEnvelopeId: str(),
+    completedEventId: str(),
     totalSignatures: int(),
-    anchorReady: bool(),
-    completionHash: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    requiredSignatures: int(),
+    completedAt: ts(),
+    fullySigned: bool(),
+    envelopeId: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const linkEnvelopeHasSignature = defineLink({
-  apiName: "envelopeHasSignature",
+export const linkEnvelopeContainsRequest = defineLink({
+  apiName: "envelopeContainsRequest",
   one: {
     object: objSigningEnvelope,
+    metadata: {
+      apiName: "requests",
+      displayName: "requests",
+      pluralDisplayName: "requests",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objSigningRequest,
+    metadata: {
+      apiName: "envelope",
+      displayName: "envelope",
+      pluralDisplayName: "envelope",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "envelopeId",
+});
+
+export const linkRequestYieldsSignature = defineLink({
+  apiName: "requestYieldsSignature",
+  one: {
+    object: objSigningRequest,
     metadata: {
       apiName: "signatures",
       displayName: "signatures",
@@ -238,65 +320,19 @@ export const linkEnvelopeHasSignature = defineLink({
   toMany: {
     object: objSignatureRecord,
     metadata: {
-      apiName: "envelope",
-      displayName: "envelope",
-      pluralDisplayName: "envelope",
+      apiName: "request",
+      displayName: "request",
+      pluralDisplayName: "request",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "entityId",
+  manyForeignKeyProperty: "requestId",
 });
 
-export const linkSignatureAnchoredBy = defineLink({
-  apiName: "signatureAnchoredBy",
-  one: {
-    object: objSignatureRecord,
-    metadata: {
-      apiName: "anchoredEvents",
-      displayName: "anchoredEvents",
-      pluralDisplayName: "anchoredEvents",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
-    object: objAnchoredEvent,
-    metadata: {
-      apiName: "signature",
-      displayName: "signature",
-      pluralDisplayName: "signature",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "entityId",
-});
-
-export const linkRequestTargetsEnvelope = defineLink({
-  apiName: "requestTargetsEnvelope",
+export const linkRequestYieldsDecline = defineLink({
+  apiName: "requestYieldsDecline",
   one: {
     object: objSigningRequest,
-    metadata: {
-      apiName: "requests",
-      displayName: "requests",
-      pluralDisplayName: "requests",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
-    object: objSigningEnvelope,
-    metadata: {
-      apiName: "envelope",
-      displayName: "envelope",
-      pluralDisplayName: "envelope",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "entityId",
-});
-
-export const linkDeclineTargetsEnvelope = defineLink({
-  apiName: "declineTargetsEnvelope",
-  one: {
-    object: objDeclineRecord,
     metadata: {
       apiName: "declines",
       displayName: "declines",
@@ -305,108 +341,120 @@ export const linkDeclineTargetsEnvelope = defineLink({
     },
   },
   toMany: {
-    object: objSigningEnvelope,
+    object: objDeclineRecord,
     metadata: {
-      apiName: "envelopeRef4",
-      displayName: "envelopeRef4",
-      pluralDisplayName: "envelopeRef4",
+      apiName: "request",
+      displayName: "request",
+      pluralDisplayName: "request",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "entityId",
+  manyForeignKeyProperty: "requestId",
 });
 
-export const linkCompletionAnchorsEvent = defineLink({
-  apiName: "completionAnchorsEvent",
+export const linkEnvelopeCompletesToEvent = defineLink({
+  apiName: "envelopeCompletesToEvent",
+  one: {
+    object: objSigningEnvelope,
+    metadata: {
+      apiName: "completedEvents",
+      displayName: "completedEvents",
+      pluralDisplayName: "completedEvents",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objCompletedEvent,
+    metadata: {
+      apiName: "envelope",
+      displayName: "envelope",
+      pluralDisplayName: "envelope",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "envelopeId",
+});
+
+export const linkCompletedEventAnchoredBy = defineLink({
+  apiName: "completedEventAnchoredBy",
   one: {
     object: objCompletedEvent,
     metadata: {
-      apiName: "anchoredEvents",
-      displayName: "anchoredEvents",
-      pluralDisplayName: "anchoredEvents",
+      apiName: "anchors",
+      displayName: "anchors",
+      pluralDisplayName: "anchors",
       visibility: "NORMAL",
     },
   },
   toMany: {
     object: objAnchoredEvent,
     metadata: {
-      apiName: "completion",
-      displayName: "completion",
-      pluralDisplayName: "completion",
+      apiName: "completedEvent",
+      displayName: "completedEvent",
+      pluralDisplayName: "completedEvent",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "entityId",
+  manyForeignKeyProperty: "completedEventId",
+});
+
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "etzhayyimEsignToRepositoryAnchor",
+  one: {
+    object: extRepositoryAnchor as unknown as ObjectType,
+    metadata: {
+      apiName: "etzhayyimEsignGovernedRecords",
+      displayName: "etzhayyimEsignGovernedRecords",
+      pluralDisplayName: "etzhayyimEsignGovernedRecords",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objSigningEnvelope,
+    metadata: {
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "repositoryAnchorId",
+});
+
+export const linkToCanonicalParent = defineLink({
+  apiName: "etzhayyimEsignToCanonicalParent",
+  one: {
+    object: extCanonicalParent as unknown as ObjectType,
+    metadata: {
+      apiName: "etzhayyimEsignDomainItems",
+      displayName: "etzhayyimEsignDomainItems",
+      pluralDisplayName: "etzhayyimEsignDomainItems",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objSigningEnvelope,
+    metadata: {
+      apiName: "canonicalDomain",
+      displayName: "canonicalDomain",
+      pluralDisplayName: "canonicalDomain",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "canonicalTargetId",
 });
 
 export const actionSubmitSigningEnvelope = defineCreateObjectAction({
   objectType: objSigningEnvelope,
   apiName: "submit-signing-envelope",
   displayName: "Submit Signing Envelope",
-  description: "Creates a new signing envelope record and initiates the DID-bound signing workflow.",
+  description: "Creates a new signing envelope with a document digest and initiates the signing lifecycle.",
   status: "active",
   parameterConfiguration: {
-    entityId: reqStr(),
-    envelopeCid: reqStr(),
-    documentHash: reqStr(),
-    submittedAt: reqTs(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionRecordSignature = defineCreateObjectAction({
-  objectType: objSignatureRecord,
-  apiName: "record-signature",
-  displayName: "Record Signature",
-  description: "Records a cryptographic signature against a signing envelope, validating the DID binding.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    signatureValue: reqStr(),
-    signerDid: reqStr(),
-    signedAt: reqTs(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionAnchorCompletedEvent = defineCreateObjectAction({
-  objectType: objAnchoredEvent,
-  apiName: "anchor-completed-event",
-  displayName: "Anchor Completed Event",
-  description: "Delegates an L2 anchoring request to anchor-cron for a completed signing event.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    anchorTxHash: reqStr(),
-    anchoredAt: reqTs(),
-    chainId: reqInt(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionIssueDecline = defineCreateObjectAction({
-  objectType: objDeclineRecord,
-  apiName: "issue-decline",
-  displayName: "Issue Decline",
-  description: "Records a formal decline of a signing envelope via the declineEnvelope procedure.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    declinerDid: reqStr(),
-    declinedAt: reqTs(),
-    declineReason: reqStr(),
+    envelopeId: reqStr(),
+    documentDigest: reqStr(),
+    originatorDid: reqStr(),
+    status: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -419,13 +467,70 @@ export const actionApproveSigningRequest = defineCreateObjectAction({
   objectType: objSigningRequest,
   apiName: "approve-signing-request",
   displayName: "Approve Signing Request",
-  description: "Approves a pending signing request, transitioning it to the processing state.",
+  description: "Approves a pending signing request, transitioning it to an approved state.",
   status: "active",
   parameterConfiguration: {
-    entityId: reqStr(),
-    requesterDid: reqStr(),
-    requestedAt: reqTs(),
-    targetEnvelopeId: reqStr(),
+    requestId: reqStr(),
+    targetDid: reqStr(),
+    deadline: reqTs(),
+    status: reqStr(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionRecordSignature = defineCreateObjectAction({
+  objectType: objSignatureRecord,
+  apiName: "record-signature",
+  displayName: "Record Signature",
+  description: "Records a cryptographic signature against a signing request and its parent envelope.",
+  status: "active",
+  parameterConfiguration: {
+    signatureId: reqStr(),
+    signerDid: reqStr(),
+    signatureDigest: reqStr(),
+    signedAt: reqTs(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionIssueDecline = defineCreateObjectAction({
+  objectType: objDeclineRecord,
+  apiName: "issue-decline",
+  displayName: "Issue Decline",
+  description: "Issues a decline against a signing request with a documented reason.",
+  status: "active",
+  parameterConfiguration: {
+    declineId: reqStr(),
+    decliningDid: reqStr(),
+    reason: reqStr(),
+    declinedAt: reqTs(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionAnchorCompletedEvent = defineCreateObjectAction({
+  objectType: objAnchoredEvent,
+  apiName: "anchor-completed-event",
+  displayName: "Anchor Completed Event",
+  description: "Anchors a completed signing event to L2 with MST root and IPFS CID.",
+  status: "active",
+  parameterConfiguration: {
+    anchorId: reqStr(),
+    mstRoot: reqStr(),
+    ipfsCid: reqStr(),
+    anchoredAt: reqTs(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),

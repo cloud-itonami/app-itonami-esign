@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { SigningEnvelope } from './SigningEnvelope.js';
+import type { SigningRequest } from './SigningRequest.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,24 +17,32 @@ import type {
 
 export namespace DeclineRecord {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'declinedAt'
-    | 'declinerDid'
-    | 'declineReason'
+    | 'declineId'
+    | 'decliningDid'
     | 'egressPermitted'
-    | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isFinal'
-    | 'targetEnvelopeId'
+    | 'ontologyVerificationState'
+    | 'reason'
+    | 'repositoryAnchorId'
+    | 'requestId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly declines: SigningEnvelope.ObjectSet;
+    readonly request: $SingleLinkAccessor<SigningRequest>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -50,27 +58,21 @@ export namespace DeclineRecord {
     /**
      *   property status: active
      *
-     *   display name: 'DeclinerDid'
+     *   display name: 'DeclineId'
      */
-    readonly declinerDid: $PropType['string'] | undefined;
+    readonly declineId: $PropType['string'];
     /**
      *   property status: active
      *
-     *   display name: 'DeclineReason'
+     *   display name: 'DecliningDid'
      */
-    readonly declineReason: $PropType['string'] | undefined;
+    readonly decliningDid: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'EgressPermitted'
      */
     readonly egressPermitted: $PropType['boolean'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'EntityId'
-     */
-    readonly entityId: $PropType['string'];
     /**
      *   property status: active
      *
@@ -86,15 +88,27 @@ export namespace DeclineRecord {
     /**
      *   property status: active
      *
-     *   display name: 'IsFinal'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly isFinal: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'TargetEnvelopeId'
+     *   display name: 'Reason'
      */
-    readonly targetEnvelopeId: $PropType['string'] | undefined;
+    readonly reason: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RequestId'
+     */
+    readonly requestId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -128,16 +142,16 @@ export interface DeclineRecord extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'DeclineRecord';
-  primaryKeyApiName: 'entityId';
+  primaryKeyApiName: 'declineId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: DeclineRecord.ObjectSet;
     props: DeclineRecord.Props;
     linksType: DeclineRecord.Links;
     strictProps: DeclineRecord.StrictProps;
-    requiredProps: 'entityId';
+    requiredProps: 'declineId';
     apiName: 'DeclineRecord';
-    description: 'A record of a declined signing envelope via the com.etzhayyim.esign.declineEnvelope procedure.';
+    description: 'A record of a declined signing request, issued via the declineEnvelope procedure.';
     displayName: 'Decline Record';
     icon: {
       type: 'blueprint';
@@ -146,18 +160,24 @@ export interface DeclineRecord extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      declines: $ObjectMetadata.Link<SigningEnvelope, true>;
+      request: $ObjectMetadata.Link<SigningRequest, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'entityId';
+    primaryKeyApiName: 'declineId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -173,27 +193,21 @@ export interface DeclineRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'DeclinerDid'
+       *   display name: 'DeclineId'
        */
-      declinerDid: $PropertyDef<'string', 'nullable', 'single'>;
+      declineId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'DeclineReason'
+       *   display name: 'DecliningDid'
        */
-      declineReason: $PropertyDef<'string', 'nullable', 'single'>;
+      decliningDid: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'EgressPermitted'
        */
       egressPermitted: $PropertyDef<'boolean', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'EntityId'
-       */
-      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -209,15 +223,27 @@ export interface DeclineRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsFinal'
+       *   display name: 'OntologyVerificationState'
        */
-      isFinal: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'TargetEnvelopeId'
+       *   display name: 'Reason'
        */
-      targetEnvelopeId: $PropertyDef<'string', 'nullable', 'single'>;
+      reason: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RequestId'
+       */
+      requestId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -233,7 +259,7 @@ export interface DeclineRecord extends $ObjectTypeDefinition {
     };
     rid: 'ri.DeclineRecord';
     status: 'ACTIVE';
-    titleProperty: 'entityId';
+    titleProperty: 'declineId';
     type: 'object';
     visibility: undefined;
   };
@@ -243,7 +269,7 @@ export const DeclineRecord = {
   type: 'object',
   apiName: 'DeclineRecord',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'entityId',
+  primaryKeyApiName: 'declineId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.DeclineRecord',

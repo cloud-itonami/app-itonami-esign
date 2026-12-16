@@ -11,6 +11,12 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace issueDecline {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -23,14 +29,14 @@ export namespace issueDecline {
       nullable: false;
       type: 'timestamp';
     };
-    declinerDid: {
-      displayName: 'DeclinerDid';
+    declineId: {
+      displayName: 'DeclineId';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    declineReason: {
-      displayName: 'DeclineReason';
+    decliningDid: {
+      displayName: 'DecliningDid';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -40,12 +46,6 @@ export namespace issueDecline {
       multiplicity: false;
       nullable: false;
       type: 'boolean';
-    };
-    entityId: {
-      displayName: 'EntityId';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
     };
     executionMode: {
       displayName: 'ExecutionMode';
@@ -59,14 +59,26 @@ export namespace issueDecline {
       nullable: false;
       type: 'string';
     };
-    isFinal: {
-      displayName: 'IsFinal';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
-      type: 'boolean';
+      type: 'string';
     };
-    targetEnvelopeId: {
-      displayName: 'TargetEnvelopeId';
+    reason: {
+      displayName: 'Reason';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    requestId: {
+      displayName: 'RequestId';
       multiplicity: false;
       nullable: true;
       type: 'string';
@@ -86,28 +98,32 @@ export namespace issueDecline {
   };
 
   /**
-   * Records a formal decline of a signing envelope via the declineEnvelope procedure.
+   * Issues a decline against a signing request with a documented reason.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly declinedAt: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly declinerDid: ActionParam.PrimitiveType<'string'>;
+    readonly declineId: ActionParam.PrimitiveType<'string'>;
 
-    readonly declineReason: ActionParam.PrimitiveType<'string'>;
+    readonly decliningDid: ActionParam.PrimitiveType<'string'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
-
-    readonly entityId: ActionParam.PrimitiveType<'string'>;
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isFinal?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly targetEnvelopeId?: ActionParam.PrimitiveType<'string'> | null;
+    readonly reason: ActionParam.PrimitiveType<'string'>;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly requestId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +133,7 @@ export namespace issueDecline {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Records a formal decline of a signing envelope via the declineEnvelope procedure.
+     * Issues a decline against a signing request with a documented reason.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: issueDecline.Params,
@@ -132,29 +148,31 @@ export namespace issueDecline {
 }
 
 /**
- * Records a formal decline of a signing envelope via the declineEnvelope procedure.
+ * Issues a decline against a signing request with a documented reason.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"timestamp">} declinedAt
- * @param {ActionParam.PrimitiveType<"string">} declinerDid
- * @param {ActionParam.PrimitiveType<"string">} declineReason
+ * @param {ActionParam.PrimitiveType<"string">} declineId
+ * @param {ActionParam.PrimitiveType<"string">} decliningDid
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
- * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isFinal]
- * @param {ActionParam.PrimitiveType<"string">} [targetEnvelopeId]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} reason
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} [requestId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface issueDecline extends ActionDefinition<issueDecline.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'issueDecline';
-    description: 'Records a formal decline of a signing envelope via the declineEnvelope procedure.';
+    description: 'Issues a decline against a signing request with a documented reason.';
     displayName: 'Issue Decline';
     modifiedEntities: {
       DeclineRecord: {

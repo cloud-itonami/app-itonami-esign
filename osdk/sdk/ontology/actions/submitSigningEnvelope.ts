@@ -11,8 +11,8 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace submitSigningEnvelope {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    actorDid: {
-      displayName: 'ActorDid';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
       nullable: true;
       type: 'string';
@@ -23,8 +23,8 @@ export namespace submitSigningEnvelope {
       nullable: false;
       type: 'timestamp';
     };
-    documentHash: {
-      displayName: 'DocumentHash';
+    documentDigest: {
+      displayName: 'DocumentDigest';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -35,14 +35,8 @@ export namespace submitSigningEnvelope {
       nullable: false;
       type: 'boolean';
     };
-    entityId: {
-      displayName: 'EntityId';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
-    envelopeCid: {
-      displayName: 'EnvelopeCid';
+    envelopeId: {
+      displayName: 'EnvelopeId';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -59,17 +53,29 @@ export namespace submitSigningEnvelope {
       nullable: false;
       type: 'string';
     };
-    status: {
-      displayName: 'Status';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
       type: 'string';
     };
-    submittedAt: {
-      displayName: 'SubmittedAt';
+    originatorDid: {
+      displayName: 'OriginatorDid';
       multiplicity: false;
       nullable: false;
-      type: 'timestamp';
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    status: {
+      displayName: 'Status';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -86,28 +92,30 @@ export namespace submitSigningEnvelope {
   };
 
   /**
-   * Creates a new signing envelope record and initiates the DID-bound signing workflow.
+   * Creates a new signing envelope with a document digest and initiates the signing lifecycle.
    */
   export interface Params {
-    readonly actorDid?: ActionParam.PrimitiveType<'string'> | null;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly documentHash: ActionParam.PrimitiveType<'string'>;
+    readonly documentDigest: ActionParam.PrimitiveType<'string'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
-    readonly entityId: ActionParam.PrimitiveType<'string'>;
-
-    readonly envelopeCid: ActionParam.PrimitiveType<'string'>;
+    readonly envelopeId: ActionParam.PrimitiveType<'string'>;
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly status?: ActionParam.PrimitiveType<'string'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly submittedAt: ActionParam.PrimitiveType<'timestamp'>;
+    readonly originatorDid: ActionParam.PrimitiveType<'string'>;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly status: ActionParam.PrimitiveType<'string'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +125,7 @@ export namespace submitSigningEnvelope {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Creates a new signing envelope record and initiates the DID-bound signing workflow.
+     * Creates a new signing envelope with a document digest and initiates the signing lifecycle.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: submitSigningEnvelope.Params,
@@ -132,29 +140,30 @@ export namespace submitSigningEnvelope {
 }
 
 /**
- * Creates a new signing envelope record and initiates the DID-bound signing workflow.
+ * Creates a new signing envelope with a document digest and initiates the signing lifecycle.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} [actorDid]
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
- * @param {ActionParam.PrimitiveType<"string">} documentHash
+ * @param {ActionParam.PrimitiveType<"string">} documentDigest
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
- * @param {ActionParam.PrimitiveType<"string">} entityId
- * @param {ActionParam.PrimitiveType<"string">} envelopeCid
+ * @param {ActionParam.PrimitiveType<"string">} envelopeId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"string">} [status]
- * @param {ActionParam.PrimitiveType<"timestamp">} submittedAt
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} originatorDid
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} status
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface submitSigningEnvelope extends ActionDefinition<submitSigningEnvelope.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'submitSigningEnvelope';
-    description: 'Creates a new signing envelope record and initiates the DID-bound signing workflow.';
+    description: 'Creates a new signing envelope with a document digest and initiates the signing lifecycle.';
     displayName: 'Submit Signing Envelope';
     modifiedEntities: {
       SigningEnvelope: {
